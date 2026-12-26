@@ -327,11 +327,12 @@
             </select>
             <select id="teamFilterSelect" aria-label="팀 필터" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="ALL">전체 소속</option>
-              <option value="A">팀 준표</option>
-              <option value="B">팀 동철</option>
+              <option value="A">팀 A</option>
+              <option value="B">팀 B</option>
             </select>
             <select id="sortBySelect" aria-label="정렬 기준" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="points">공격포인트순</option>
+              <option value="cupWins">컵대회 우승순</option>
               <option value="goals">득점순</option>
               <option value="assists">어시스트순</option>
               <option value="appearances">출전순</option>
@@ -422,10 +423,13 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="scheduleFilterSelect" aria-label="일정 필터" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="upcoming" selected>예정된 일정</option>
             <option value="ALL">전체 일정</option>
-            <option value="upcoming">예정된 일정</option>
             <option value="past">지난 일정</option>
           </select>
+          <button id="openQuarterCaptainModalBtn" type="button" class="hidden text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-3 py-2 rounded-xl shadow-sm transition cursor-pointer">
+            팀장 설정
+          </button>
           <button id="openAdminScheduleModalBtn" type="button" class="hidden text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
             + 일정 추가
           </button>
@@ -478,15 +482,9 @@
         <!-- 팀 선택 (자체전: 준표/동철, 이벤트: FC 포레온 단일, 컵대회: 1/2/3팀) -->
         <div id="formationTeamPills" class="flex flex-wrap items-center gap-2"></div>
 
-        <!-- 쿼터 선택 (1~5쿼터) & 이전 쿼터 복사 -->
+        <!-- 쿼터 선택 (1~10쿼터) & 이전 쿼터 복사 -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div id="formationQuarterPills" class="flex flex-wrap gap-1.5">
-            <button type="button" data-fq="1" class="fq-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-emerald-700 text-white cursor-pointer">1쿼터</button>
-            <button type="button" data-fq="2" class="fq-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer">2쿼터</button>
-            <button type="button" data-fq="3" class="fq-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer">3쿼터</button>
-            <button type="button" data-fq="4" class="fq-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer">4쿼터</button>
-            <button type="button" data-fq="5" class="fq-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer">5쿼터</button>
-          </div>
+          <div id="formationQuarterPills" class="flex flex-wrap items-center gap-1.5"></div>
           <div id="formationAdminControls" class="hidden flex flex-wrap items-center gap-2">
             <button type="button" id="formationPhotoBtn" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition cursor-pointer">📷 사진으로 자동 배치</button>
             <input id="formationPhotoInput" type="file" accept="image/*" class="hidden" />
@@ -858,7 +856,6 @@
         <div id="matchScheduleImportBox" class="bg-emerald-50/60 border border-emerald-200/70 rounded-xl p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="matchScheduleSelect" class="text-xs font-bold text-emerald-900">1. 일정 참석 명단 불러오기</label>
-            <button id="loadQ4RosterBtn" type="button" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 underline underline-offset-2 cursor-pointer">4분기 기본 팀원 불러오기</button>
           </div>
           <select id="matchScheduleSelect" class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="">직접 입력 (일정 선택 안 함)</option>
@@ -886,7 +883,7 @@
             <select id="matchTypeInput" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="internal_regular">자체전 · 정기</option>
               <option value="internal_irregular">자체전 · 비정기</option>
-              <option value="external">이벤트 (교류전)</option>
+              <option value="external">이벤트</option>
               <option value="cup">컵대회</option>
             </select>
           </div>
@@ -909,16 +906,18 @@
             <input id="teamBNameInput" type="text" placeholder="예: 강동 FC" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
+        <!-- 3팀 이상 이벤트/컵대회 개별 팀명 입력칸 -->
+        <div id="multiTeamNamesRow" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
 
         <!-- 실시간 스코어보드 (쿼터 득점 자동 합산) -->
         <div class="bg-slate-900 text-white rounded-2xl p-3 flex items-center justify-around gap-3 text-center">
           <div class="flex-1 min-w-0">
-            <p id="modalTeamALabel" class="text-xs font-bold text-slate-200 truncate">팀 준표</p>
+            <p id="modalTeamALabel" class="text-xs font-bold text-slate-200 truncate">팀 A</p>
             <input id="scoreAInput" type="number" min="0" max="99" value="0" required class="mt-1 w-16 bg-slate-800 border border-slate-700 rounded-xl py-1 text-2xl font-extrabold text-center text-white focus:outline-none focus:ring-2 focus:ring-slate-400" />
           </div>
           <div class="text-slate-400 font-extrabold text-lg">:</div>
           <div class="flex-1 min-w-0">
-            <p id="modalTeamBLabel" class="text-xs font-bold text-slate-200 truncate">팀 동철</p>
+            <p id="modalTeamBLabel" class="text-xs font-bold text-slate-200 truncate">팀 B</p>
             <input id="scoreBInput" type="number" min="0" max="99" value="0" required class="mt-1 w-16 bg-slate-800 border border-slate-700 rounded-xl py-1 text-2xl font-extrabold text-center text-white focus:outline-none focus:ring-2 focus:ring-slate-400" />
           </div>
         </div>
@@ -927,19 +926,20 @@
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-bold text-slate-800">2. 쿼터별 감독 · GK · 터치 교체 · 득점 (1~5쿼터)</p>
+              <p class="text-xs font-bold text-slate-800">2. 쿼터별 감독 · GK · 터치 교체 · 득점 (1~10쿼터)</p>
               <p class="text-[11px] text-slate-500">GK는 쿼터 수에서 제외되며, 해당 쿼터 실점/무실점이 자동 기록됩니다.</p>
             </div>
             
           </div>
 
           <!-- 쿼터 탭 -->
-          <div id="quarterSelectorPills" class="flex flex-wrap gap-1.5">
-            <button type="button" data-q-select="1" class="q-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-emerald-700 text-white cursor-pointer">1쿼터</button>
-            <button type="button" data-q-select="2" class="q-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer">2쿼터</button>
-            <button type="button" data-q-select="3" class="q-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer">3쿼터</button>
-            <button type="button" data-q-select="4" class="q-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer">4쿼터</button>
-            <button type="button" data-q-select="5" class="q-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer">5쿼터</button>
+          <div id="quarterSelectorPills" class="flex flex-wrap items-center gap-1.5"></div>
+          <!-- 3팀 이상 이벤트/컵대회용 쿼터별 대진(매치업) 선택 -->
+          <div id="qMatchupBar" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-purple-50/70 border border-purple-200">
+            <span id="qMatchupTitle" class="text-[11px] font-bold text-purple-900 shrink-0">1쿼터 대진</span>
+            <select id="qMatchupTeamASel" class="flex-1 min-w-[110px] rounded-lg border border-purple-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
+            <span class="text-xs font-extrabold text-purple-500">vs</span>
+            <select id="qMatchupTeamBSel" class="flex-1 min-w-[110px] rounded-lg border border-purple-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
           </div>
 
           <!-- 쿼터 득점 / 어시스트 입력 -->
@@ -1039,17 +1039,18 @@
           </button>
           <div id="lineupDrawerBody" class="hidden space-y-3 pt-3 mt-3 border-t border-slate-200/80">
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div id="multiTeamRostersGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <div id="twoTeamRostersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div class="bg-white border border-blue-200/80 rounded-xl p-2.5">
               <div class="flex items-center justify-between mb-2">
-                <span id="lineupTeamATitle" class="text-xs font-extrabold text-blue-700">팀 준표</span>
+                <span id="lineupTeamATitle" class="text-xs font-extrabold text-blue-700">팀 A</span>
                 <span id="lineupTeamACount" class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0명</span>
               </div>
               <div id="lineupTeamAList" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
             </div>
             <div class="bg-white border border-rose-200/80 rounded-xl p-2.5">
               <div class="flex items-center justify-between mb-2">
-                <span id="lineupTeamBTitle" class="text-xs font-extrabold text-rose-700">팀 동철</span>
+                <span id="lineupTeamBTitle" class="text-xs font-extrabold text-rose-700">팀 B</span>
                 <span id="lineupTeamBCount" class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">0명</span>
               </div>
               <div id="lineupTeamBList" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
@@ -1089,10 +1090,53 @@
     </div>
   </div>
 
+  <!-- 모달: 분기별 팀장 설정 -->
+  <div id="quarterCaptainModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="quarterCaptainModalTitle">
+    <div class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] shadow-xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="quarterCaptainModalTitle" class="text-base font-bold text-slate-900">분기별 팀장 설정</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">구글 시트 '분기별 팀장' 탭에 저장되어 전 회원에게 반영돼요.</p>
+        </div>
+        <button id="closeQuarterCaptainModalBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer" aria-label="닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="overflow-y-auto p-5 space-y-4">
+        <div id="qcSavedListWrap" class="space-y-1.5">
+          <p class="text-xs font-semibold text-slate-700">등록된 분기 <span class="text-slate-400 font-normal">(클릭하여 수정)</span></p>
+          <div id="qcSavedList" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5"></div>
+        </div>
+        <form id="quarterCaptainForm" class="space-y-3 pt-3 border-t border-slate-100">
+          <div>
+            <label for="qcQuarterSelect" class="block text-xs font-semibold text-slate-700 mb-1">대상 분기</label>
+            <select id="qcQuarterSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="qcCaptainAInput" class="block text-xs font-semibold text-slate-700 mb-1">팀 A 팀장</label>
+              <input id="qcCaptainAInput" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="qcCaptainBInput" class="block text-xs font-semibold text-slate-700 mb-1">팀 B 팀장</label>
+              <input id="qcCaptainBInput" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="cancelQuarterCaptainModalBtn" type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">취소</button>
+            <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition cursor-pointer">시트에 저장</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- 모달: 새 일정 추가 -->
   <div id="addScheduleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
-    <div class="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] shadow-xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <h3 id="scheduleModalTitle" class="text-base font-bold text-slate-900">새 일정 추가</h3>
         <button id="closeScheduleModalBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="닫기">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1100,7 +1144,24 @@
           </svg>
         </button>
       </div>
-      <form id="addScheduleForm" class="p-5 space-y-4">
+      <div class="overflow-y-auto flex-1">
+        <!-- 단톡방 일정 공지 일괄 등록 -->
+        <div id="schedBatchPanel" class="mx-5 mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800">단톡방 공지 붙여넣기 (일괄 등록)</span>
+            <button id="schedBatchClearBtn" type="button" class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">초기화</button>
+          </div>
+          <textarea id="schedBatchTextarea" rows="3" placeholder="예)&#10;★ 2027년 1월 정기/비정기모임 공지 ★&#10;1. 1/7(목) 20시 ~ 22시, 성내유수지 풋살장 (비정기)&#10;2. 1/11(월) 20시 ~ 22시, 성내유수지 축구장 (43차 정기)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] text-slate-500">붙여넣고 미리보기로 확인 후 한 번에 등록하세요.</p>
+            <button id="schedBatchParseBtn" type="button" class="shrink-0 px-3 py-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">일정 불러오기</button>
+          </div>
+          <div id="schedBatchPreviewWrap" class="hidden space-y-2 pt-2 border-t border-slate-200">
+            <div id="schedBatchPreviewList" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
+            <button id="schedBatchSubmitBtn" type="button" class="w-full py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition cursor-pointer">선택 일정 일괄 등록</button>
+          </div>
+        </div>
+        <form id="addScheduleForm" class="p-5 space-y-4">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="schedDateInput" class="block text-xs font-semibold text-slate-700 mb-1">경기 날짜</label>
@@ -1130,35 +1191,72 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="schedPointsInput" class="block text-xs font-semibold text-slate-700 mb-1">출석 점수</label>
             <input id="schedPointsInput" type="number" min="0" step="0.5" value="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label for="schedUniformASelect" class="block text-xs font-semibold text-slate-900 mb-1">팀 준표 유니폼</label>
-            <select id="schedUniformASelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="">미지정</option>
-              <option value="검정">⚫ 검정</option>
-              <option value="흰색">⚪ 흰색</option>
-              <option value="파랑">🔵 파랑</option>
-              <option value="진분홍">🩷 진분홍</option>
-              <option value="빨강">🔴 빨강</option>
-              <option value="주황">🟠 주황</option>
-              <option value="노랑">🟡 노랑</option>
+            <label for="schedMaxCapInput" class="block text-xs font-semibold text-slate-700 mb-1">팀당 참석 정원 <span class="text-slate-400 font-normal">(선택)</span></label>
+            <input id="schedMaxCapInput" type="number" min="1" max="50" step="1" placeholder="기본: 정기 17 / 비정기 15" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- 이벤트(교류전·자체전) / 컵대회 참가팀 설정 (2~6팀 자유 구성) -->
+        <div id="schedCustomTeamsWrap" class="hidden rounded-xl border border-purple-200 bg-purple-50/50 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="schedCustomTeamsTitle" class="text-xs font-bold text-purple-900">참가팀 설정</span>
+            <select id="schedTeamCountSelect" class="rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-xs font-bold text-purple-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+              <option value="2">2팀</option>
+              <option value="3" selected>3팀</option>
+              <option value="4">4팀</option>
+              <option value="5">5팀</option>
+              <option value="6">6팀</option>
             </select>
           </div>
-          <div>
-            <label for="schedUniformBSelect" class="block text-xs font-semibold text-slate-900 mb-1">팀 동철 유니폼</label>
-            <select id="schedUniformBSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="">미지정</option>
+          <div id="schedCustomTeamInputs" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- 유니폼 색상 선택 (진분홍·파랑 빠른 버튼 + 기타 색상) -->
+        <div id="schedUniformWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="schedUniformASelect" class="block text-xs font-semibold text-slate-900">팀 준표 유니폼</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-uniform-quick="A" data-color="진분홍" class="flex-1 py-1.5 px-2 rounded-lg border text-xs font-bold transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-pink-50">🩷 진분홍</button>
+              <button type="button" data-uniform-quick="A" data-color="파랑" class="flex-1 py-1.5 px-2 rounded-lg border text-xs font-bold transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-blue-50">🔵 파랑</button>
+            </div>
+            <select id="schedUniformASelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="">미지정 (또는 기타 색상 선택)</option>
+              <option value="진분홍">🩷 진분홍</option>
+              <option value="파랑">🔵 파랑</option>
               <option value="검정">⚫ 검정</option>
               <option value="흰색">⚪ 흰색</option>
-              <option value="파랑">🔵 파랑</option>
-              <option value="진분홍">🩷 진분홍</option>
               <option value="빨강">🔴 빨강</option>
               <option value="주황">🟠 주황</option>
               <option value="노랑">🟡 노랑</option>
+              <option value="초록">🟢 초록</option>
+              <option value="보라">🟣 보라</option>
+              <option value="하늘">🩵 하늘</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label for="schedUniformBSelect" class="block text-xs font-semibold text-slate-900">팀 동철 유니폼</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-uniform-quick="B" data-color="진분홍" class="flex-1 py-1.5 px-2 rounded-lg border text-xs font-bold transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-pink-50">🩷 진분홍</button>
+              <button type="button" data-uniform-quick="B" data-color="파랑" class="flex-1 py-1.5 px-2 rounded-lg border text-xs font-bold transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-blue-50">🔵 파랑</button>
+            </div>
+            <select id="schedUniformBSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="">미지정 (또는 기타 색상 선택)</option>
+              <option value="진분홍">🩷 진분홍</option>
+              <option value="파랑">🔵 파랑</option>
+              <option value="검정">⚫ 검정</option>
+              <option value="흰색">⚪ 흰색</option>
+              <option value="빨강">🔴 빨강</option>
+              <option value="주황">🟠 주황</option>
+              <option value="노랑">🟡 노랑</option>
+              <option value="초록">🟢 초록</option>
+              <option value="보라">🟣 보라</option>
+              <option value="하늘">🩵 하늘</option>
             </select>
           </div>
         </div>
@@ -1168,11 +1266,37 @@
           <input id="schedNoteInput" type="text" placeholder="예: 경기 10분 전 집합" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
+        <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+          <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none">투표 · 출석 시간 설정 <span class="text-slate-400 font-normal">(선택 · 비워두면 기본값)</span></summary>
+          <div class="mt-3 space-y-2.5">
+            <p class="text-[11px] text-slate-500 leading-relaxed">기본값: 투표는 전주 일요일 12:00 ~ 시작 1시간 후 · 출석은 시작 1시간 전 ~ 마감 1시간 전</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="schedVoteOpenInput" class="block text-[11px] font-semibold text-slate-600 mb-1">투표 시작</label>
+                <input id="schedVoteOpenInput" type="datetime-local" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="schedVoteCloseInput" class="block text-[11px] font-semibold text-slate-600 mb-1">투표 마감</label>
+                <input id="schedVoteCloseInput" type="datetime-local" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="schedCheckInOpenInput" class="block text-[11px] font-semibold text-slate-600 mb-1">출석 시작</label>
+                <input id="schedCheckInOpenInput" type="datetime-local" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="schedCheckInCloseInput" class="block text-[11px] font-semibold text-slate-600 mb-1">출석 마감</label>
+                <input id="schedCheckInCloseInput" type="datetime-local" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+          </div>
+        </details>
+
         <div class="flex justify-end gap-2 pt-2">
           <button id="cancelScheduleModalBtn" type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">취소</button>
           <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">등록하기</button>
         </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -1457,6 +1581,95 @@
     const STORAGE_KEY = 'fc_foreon_v12_state';
     const LEGACY_KEYS = ['fc_foreon_v2_state', 'fc_foreon_v1_state'];
 
+    // 분기별 팀장 설정 (새 분기 시작 시 아래 객체에 'YYYY-QN' 항목만 추가/수정하세요)
+    const TEAM_CAPTAINS_BY_QUARTER = {
+      '2026-Q4': { A: '팀 준표', B: '팀 동철', captainA: '홍준표', captainB: '신동철' },
+      // '2027-Q1': { A: '팀 ○○○', B: '팀 ○○○', captainA: '○○○', captainB: '○○○' },
+    };
+    const DEFAULT_TEAM_INFO = { A: '팀 준표', B: '팀 동철', captainA: '홍준표', captainB: '신동철' };
+
+    function getQuarterKeyFromDate(dateStr) {
+      const s = String(dateStr || '').trim();
+      const m = s.match(/(\d{4})[-./](\d{1,2})/);
+      let y, mo;
+      if (m) {
+        y = Number(m[1]);
+        mo = Number(m[2]);
+      } else {
+        const m2 = s.match(/^(\d{1,2})[-./](\d{1,2})/);
+        if (m2) {
+          y = new Date().getFullYear();
+          mo = Number(m2[1]);
+        } else {
+          return '2026-Q4';
+        }
+      }
+      if (!y || !mo || mo < 1 || mo > 12) return '2026-Q4';
+      const q = Math.ceil(mo / 3);
+      return `${y}-Q${q}`;
+    }
+
+    function getMergedQuarterCaptains() {
+      const fromState = (typeof state !== 'undefined' && state && state.quarterCaptains && typeof state.quarterCaptains === 'object')
+        ? state.quarterCaptains
+        : {};
+      return { ...TEAM_CAPTAINS_BY_QUARTER, ...fromState };
+    }
+
+    function getTeamInfoForDate(dateStr) {
+      const qk = getQuarterKeyFromDate(dateStr);
+      const merged = getMergedQuarterCaptains();
+      if (merged[qk]) return merged[qk];
+      return DEFAULT_TEAM_INFO;
+    }
+
+    function getTeamNamesForDate(dateStr) {
+      const info = getTeamInfoForDate(dateStr);
+      return [info.A, info.B];
+    }
+
+    function getTeamLabelsForQuarter(qk) {
+      const s = String(qk || '').trim().toUpperCase();
+      if (!s || s === 'ALL' || s === 'TOTAL') return ['팀 A', '팀 B'];
+      const m = s.match(/^(\d{4})-Q([1-4])$/);
+      if (m) {
+        const merged = getMergedQuarterCaptains();
+        if (merged[s]) return [merged[s].A, merged[s].B];
+        return ['팀 A', '팀 B'];
+      }
+      const m2 = s.match(/^(\d{4})-(\d{1,2})/);
+      if (m2) return getTeamNamesForDate(`${m2[1]}-${String(m2[2]).padStart(2, '0')}-01`);
+      return getTeamNamesForDate(s);
+    }
+
+    function getCurrentPlayerPeriodTeamLabels() {
+      const pSel = document.getElementById('playerPeriodFilterSelect');
+      const val = pSel ? pSel.value : 'ALL';
+      if (!val || val === 'ALL' || val === 'all') return ['팀 A', '팀 B'];
+      // format could be 'quarter:2026-Q4' or '2026-Q4' or 'month:2027-01'
+      const clean = String(val).replace(/^(quarter|month|year):/, '');
+      if (/^\d{4}$/.test(clean)) return ['팀 A', '팀 B'];
+      return getTeamLabelsForQuarter(clean);
+    }
+
+    function syncTeamFilterSelectLabels() {
+      const tSel = document.getElementById('teamFilterSelect');
+      if (!tSel) return;
+      const [lblA, lblB] = getCurrentPlayerPeriodTeamLabels();
+      const optA = tSel.querySelector('option[value="A"]');
+      const optB = tSel.querySelector('option[value="B"]');
+      if (optA) optA.textContent = lblA;
+      if (optB) optB.textContent = lblB;
+    }
+
+    function syncScheduleUniformLabels(dateStr) {
+      const [nameA, nameB] = getTeamNamesForDate(dateStr);
+      const lblA = document.querySelector('label[for="schedUniformASelect"]');
+      const lblB = document.querySelector('label[for="schedUniformBSelect"]');
+      if (lblA) lblA.textContent = `${nameA} 유니폼`;
+      if (lblB) lblB.textContent = `${nameB} 유니폼`;
+    }
+
     const DEFAULT_STATE = {"captains": {"teamA": "홍준표 팀장", "teamB": "신동철 팀장"}, "q4Rosters": {"A": ["홍준표", "전영국", "이재하", "공성우", "곽준근", "박민호", "정용철", "백준규", "윤주원", "박정혁", "송하섭", "최아론", "전제건", "김진환", "여영현", "강성수", "최리오", "정병관", "김정환", "김병수", "전재원", "유승빈", "손호준", "유재우", "박세창", "김동환", "조철남", "이준형", "권도균", "한승주"], "B": ["신동철", "김영식", "정성욱", "김종휘", "이우진", "김기현", "이형열", "이태림", "이장욱", "유재준", "김성수", "김병근", "신종호", "장세영", "최영훈", "노현호", "이길용", "이도현", "김원진", "김주한", "김상진", "이정운", "문태진", "한대호", "황인호", "함기수", "김성해", "강동규", "정인엽", "정수빈", "구자민"]}, "matches": [{"id": "m_excel_0", "matchType": "internal", "teamAName": "준근팀 (3분기)", "teamBName": "세영팀 (3분기)", "date": "2026-09-29", "scoreA": 3, "scoreB": 2, "playerStats": [{"name": "장세영", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "전영국", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "김주한", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "이재하", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 1}, {"name": "정용철", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "이장욱", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "홍준표", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "김정환", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "신종호", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 1}, {"name": "이우진", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "전재원", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "함기수", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "정인엽", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "박민호", "team": null, "teamLabel": "세영", "games": 1, "goals": 2, "assists": 0}, {"name": "김진환", "team": null, "teamLabel": "세영", "games": 1, "goals": 0, "assists": 0}, {"name": "여영현", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "한대호", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "김성수", "team": null, "teamLabel": "준근", "games": 1, "goals": 1, "assists": 0}, {"name": "이도현", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "이정운", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "이형열", "team": null, "teamLabel": "준근", "games": 1, "goals": 1, "assists": 0}, {"name": "김상진", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "유재준", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "김성해", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "이태림", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "백준규", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 1}, {"name": "김영식", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "송하섭", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 1}, {"name": "전제건", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "신동철", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "최명훈", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "공성우", "team": null, "teamLabel": "준근", "games": 1, "goals": 1, "assists": 1}], "note": "3분기 정기 자체전", "isDemo": false, "quarterEvents": [{"quarter": 2, "team": "준근", "scorer": "김성수", "assist": "송하섭"}, {"quarter": 2, "team": "세영", "scorer": "박민호", "assist": "이재하"}, {"quarter": 2, "team": "준근", "scorer": "이형열", "assist": "공성우"}, {"quarter": 2, "team": "준근", "scorer": "공성우", "assist": "백준규"}, {"quarter": 4, "team": "세영", "scorer": "박민호", "assist": "신종호"}]}, {"id": "m_excel_1", "matchType": "external", "teamAName": "종휘팀", "teamBName": "준근팀", "date": "2026-10-05", "scoreA": 6, "scoreB": 5, "playerStats": [{"name": "김동환", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 0}, {"name": "박민호", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 1}, {"name": "신동철", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 0}, {"name": "신종호", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 0}, {"name": "이우진", "team": null, "teamLabel": "종휘", "games": 1, "goals": 2, "assists": 2}, {"name": "이장욱", "team": null, "teamLabel": "종휘", "games": 1, "goals": 2, "assists": 0}, {"name": "이준형", "team": null, "teamLabel": "종휘", "games": 1, "goals": 1, "assists": 0}, {"name": "정병관", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 0}, {"name": "한승주", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 0}, {"name": "홍준표", "team": null, "teamLabel": "종휘", "games": 1, "goals": 1, "assists": 0}, {"name": "황인호", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 0}, {"name": "맹성호", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 0}, {"name": "한동희", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 1}, {"name": "신준영", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 0}, {"name": "손태민", "team": null, "teamLabel": "종휘", "games": 1, "goals": 0, "assists": 0}, {"name": "김기현", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "김성수", "team": null, "teamLabel": "준근", "games": 1, "goals": 3, "assists": 0}, {"name": "김성해", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "김진환", "team": null, "teamLabel": "준근", "games": 1, "goals": 1, "assists": 0}, {"name": "유재준", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 1}, {"name": "이도현", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "이재하", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "이형열", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "장세영", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "전영국", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 1}, {"name": "전재원", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "형창민", "team": null, "teamLabel": "준근", "games": 1, "goals": 1, "assists": 1}, {"name": "최지현", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "이상혁", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 0}, {"name": "신승원", "team": null, "teamLabel": "준근", "games": 1, "goals": 0, "assists": 2}], "note": "이벤트 매치 (포레온풋살클럽 · 고덕풋가이즈 게스트 포함)", "isDemo": false, "quarterEvents": [{"quarter": 1, "team": "종휘", "scorer": "이장욱", "assist": "이우진"}, {"quarter": 1, "team": "종휘", "scorer": "홍준표", "assist": "한동희"}, {"quarter": 1, "team": "준근", "scorer": "김성수", "assist": "유재준"}, {"quarter": 1, "team": "종휘", "scorer": "이우진", "assist": "박민호"}, {"quarter": 3, "team": "종휘", "scorer": "이장욱", "assist": "이우진"}, {"quarter": 4, "team": "종휘", "scorer": "이우진", "assist": ""}, {"quarter": 4, "team": "준근", "scorer": "형창민", "assist": "신승원"}, {"quarter": 4, "team": "준근", "scorer": "김성수", "assist": "신승원"}, {"quarter": 4, "team": "준근", "scorer": "김진환", "assist": "형창민"}, {"quarter": 4, "team": "준근", "scorer": "김성수", "assist": "전영국"}, {"quarter": 4, "team": "종휘", "scorer": "이준형", "assist": ""}]}, {"id": "m_excel_2", "matchType": "internal", "teamAName": "팀 준표", "teamBName": "팀 동철", "date": "2026-10-08", "scoreA": 5, "scoreB": 4, "playerStats": [{"name": "홍준표", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "김진환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "여영현", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "조철남", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "박민호", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "박세창", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "이재하", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정병관", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "이준형", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "전영국", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "최리오", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "곽준근", "team": "A", "teamLabel": "준표", "games": 1, "goals": 3, "assists": 0}, {"name": "김동환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "백준규", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "송하섭", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "유재우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정용철", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "공성우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "윤주원", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "신동철", "team": "B", "teamLabel": "동철", "games": 1, "goals": 2, "assists": 0}, {"name": "정성욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김주한", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "신종호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}, {"name": "김성수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}, {"name": "이장욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "문태진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김상진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이길용", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김성해", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이태림", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "장세영", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김영식", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 1}, {"name": "김종휘", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "함기수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이우진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 2}, {"name": "김원진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}], "note": "4분기 정기 자체전", "isDemo": false, "quarterEvents": [{"quarter": 1, "team": "동철", "scorer": "김성수", "assist": "이우진"}, {"quarter": 2, "team": "준표", "scorer": "박민호", "assist": "전영국"}, {"quarter": 2, "team": "동철", "scorer": "신종호", "assist": ""}, {"quarter": 2, "team": "준표", "scorer": "곽준근", "assist": ""}, {"quarter": 3, "team": "준표", "scorer": "곽준근", "assist": "백준규"}, {"quarter": 4, "team": "동철", "scorer": "신동철", "assist": "영식"}, {"quarter": 4, "team": "동철", "scorer": "신동철", "assist": "우진"}, {"quarter": 5, "team": "준표", "scorer": "곽준근", "assist": "송하섭"}, {"quarter": 5, "team": "준표", "scorer": "정용철", "assist": ""}]}, {"id": "m_excel_3", "matchType": "internal", "teamAName": "팀 준표", "teamBName": "팀 동철", "date": "2026-10-21", "scoreA": 12, "scoreB": 4, "playerStats": [{"name": "윤주원", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "전재원", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정용철", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "전영국", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 2}, {"name": "백준규", "team": "A", "teamLabel": "준표", "games": 1, "goals": 2, "assists": 1}, {"name": "공성우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "박세창", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "홍준표", "team": "A", "teamLabel": "준표", "games": 1, "goals": 3, "assists": 1}, {"name": "송하섭", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "곽준근", "team": "A", "teamLabel": "준표", "games": 1, "goals": 4, "assists": 1}, {"name": "박정혁", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "한승주", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "조철남", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정병관", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "권도균", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "최리오", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 1}, {"name": "여영현", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "유재우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "이태림", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이장욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}, {"name": "김영식", "team": "B", "teamLabel": "동철", "games": 1, "goals": 2, "assists": 0}, {"name": "김원진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이우진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 1}, {"name": "김기현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 1}, {"name": "강동규", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "신동철", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}, {"name": "이도현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김성해", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "장세영", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김상진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "최명훈", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김주한", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김종휘", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 2}, {"name": "구자민", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "신종호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "정성욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}], "note": "4분기 정기 자체전", "isDemo": false, "quarterEvents": [{"quarter": 1, "team": "준표", "scorer": "홍준표", "assist": "곽준근"}, {"quarter": 1, "team": "준표", "scorer": "곽준근", "assist": "홍준표"}, {"quarter": 2, "team": "준표", "scorer": "박정혁", "assist": "최리오"}, {"quarter": 3, "team": "준표", "scorer": "곽준근", "assist": ""}, {"quarter": 3, "team": "준표", "scorer": "곽준근", "assist": ""}, {"quarter": 3, "team": "동철", "scorer": "신동철", "assist": "김종휘"}, {"quarter": 4, "team": "준표", "scorer": "곽준근", "assist": "송하섭"}, {"quarter": 4, "team": "준표", "scorer": "최리오", "assist": "전영국"}, {"quarter": 4, "team": "동철", "scorer": "이장욱", "assist": "이우진"}, {"quarter": 5, "team": "준표", "scorer": "전영국", "assist": ""}, {"quarter": 5, "team": "준표", "scorer": "홍준표", "assist": "전영국"}, {"quarter": 5, "team": "준표", "scorer": "홍준표", "assist": "백준규"}, {"quarter": 5, "team": "준표", "scorer": "백준규", "assist": ""}, {"quarter": 5, "team": "준표", "scorer": "백준규", "assist": ""}, {"quarter": 5, "team": "동철", "scorer": "김영식", "assist": "김기현"}, {"quarter": 5, "team": "동철", "scorer": "김영식", "assist": "김종휘"}]}, {"id": "m_excel_4", "matchType": "internal", "teamAName": "팀 준표", "teamBName": "팀 동철", "date": "2026-10-29", "scoreA": 8, "scoreB": 4, "playerStats": [{"name": "홍준표", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "김진환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "여영현", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "김병수", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "박민호", "team": "A", "teamLabel": "준표", "games": 1, "goals": 2, "assists": 0}, {"name": "박세창", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 2}, {"name": "정병관", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "전영국", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "한승주", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "곽준근", "team": "A", "teamLabel": "준표", "games": 1, "goals": 2, "assists": 0}, {"name": "김동환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "백준규", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 1}, {"name": "송하섭", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "유재우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "공성우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "윤주원", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "홍준표", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "정성욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "신종호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김성수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이장욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 2, "assists": 1}, {"name": "정인엽", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김기현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이도현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이정운", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "황인호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김성해", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "장세영", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}, {"name": "김영식", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 2}, {"name": "최명훈", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김종휘", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "함기수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}], "note": "4분기 비정기 자체전", "isDemo": false, "quarterEvents": [{"quarter": 1, "team": "동철", "scorer": "이장욱", "assist": ""}, {"quarter": 1, "team": "준표", "scorer": "홍준표", "assist": "박세창"}, {"quarter": 1, "team": "준표", "scorer": "박민호", "assist": "박세창"}, {"quarter": 1, "team": "동철", "scorer": "이장욱", "assist": "김영식"}, {"quarter": 2, "team": "동철", "scorer": "장세영", "assist": "이장욱"}, {"quarter": 2, "team": "준표", "scorer": "OG", "assist": ""}, {"quarter": 2, "team": "준표", "scorer": "곽준근", "assist": ""}, {"quarter": 3, "team": "동철", "scorer": "함기수", "assist": "김영식"}, {"quarter": 3, "team": "준표", "scorer": "박민호", "assist": "김병수"}, {"quarter": 3, "team": "준표", "scorer": "곽준근", "assist": "백준규"}, {"quarter": 3, "team": "준표", "scorer": "백준규", "assist": "전영국"}, {"quarter": 1, "team": "준표", "scorer": "?", "assist": "?"}]}, {"id": "m_excel_5", "matchType": "cup", "teamAName": "1팀 (영국·종휘)", "teamBName": "3팀 (준근·세영) / 2팀 (주한·종호)", "date": "2026-10-31", "cupDetails": {"standings": [{"rank": "우승", "team": "1팀 (영국·종휘)", "w": 2, "d": 2, "l": 0, "pk": 2, "score": 8, "gf": 10, "ga": 4, "gd": "+6"}, {"rank": "2위", "team": "2팀 (주한·종호)", "w": 1, "d": 1, "l": 2, "pk": 1, "score": 5, "gf": 4, "ga": 12, "gd": "-8"}, {"rank": "3위", "team": "3팀 (준근·세영)", "w": 1, "d": 1, "l": 2, "pk": 0, "score": 4, "gf": 9, "ga": 7, "gd": "+2"}], "awards": {"mvp": "공성우, 김영식", "topScorer": "홍준표 (4골)", "topAssist": "전영국 (3어시)", "specialGuest": "이범영"}, "quarters": [{"q": 1, "matchup": "1팀 vs 2팀", "result": "1:1 무승부"}, {"q": 2, "matchup": "1팀 vs 3팀", "result": "1:1 무승부"}, {"q": 3, "matchup": "2팀 vs 3팀", "result": "2:1 2팀 승"}, {"q": 4, "matchup": "1팀 vs 2팀", "result": "4:1 1팀 승"}, {"q": 5, "matchup": "1팀 vs 3팀", "result": "4:1 1팀 승"}, {"q": 6, "matchup": "2팀 vs 3팀", "result": "0:6 3팀 승"}], "rosters": {"1팀 (영국·종휘)": ["전영국", "김종휘", "이우진", "정용철", "백준규", "유재준", "홍준표", "신동철", "권도균", "여영현", "이도현", "김상진", "강동규", "정성욱", "이태림"], "2팀 (주한·종호)": ["김주한", "신종호", "김영식", "김기현", "이길용", "박정혁", "이장욱", "김진환", "김동환", "최명훈", "최리오", "함기수", "윤주원", "정병관", "한대호"], "3팀 (준근·세영)": ["곽준근", "장세영", "박민호", "공성우", "문태진", "김원진", "송하섭", "김성수", "전제건", "유재우", "정수빈", "김성해", "정인엽", "한승주", "이재하"]}}, "scoreA": 10, "scoreB": 9, "playerStats": [{"name": "전영국", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 1, "assists": 3}, {"name": "김종휘", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 0, "assists": 1}, {"name": "이우진", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 1, "assists": 1}, {"name": "정용철", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 2, "assists": 1}, {"name": "백준규", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 0, "assists": 0}, {"name": "유재준", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 0, "assists": 0}, {"name": "홍준표", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 4, "assists": 0}, {"name": "신동철", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 1, "assists": 0}, {"name": "권도균", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 0, "assists": 0}, {"name": "여영현", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 0, "assists": 0}, {"name": "이도현", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 1, "assists": 0}, {"name": "김상진", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 0, "assists": 0}, {"name": "강동규", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 0, "assists": 0}, {"name": "정성욱", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 0, "assists": 0}, {"name": "이태림", "team": null, "teamLabel": "영국,종휘", "games": 4, "goals": 0, "assists": 0}, {"name": "김주한", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "신종호", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "김영식", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 2, "assists": 0}, {"name": "김기현", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 1, "assists": 1}, {"name": "이길용", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "박정혁", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "이장욱", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 1, "assists": 0}, {"name": "김진환", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "김동환", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "최명훈", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "최리오", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 1}, {"name": "함기수", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "윤주원", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "정병관", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "한대호", "team": null, "teamLabel": "주한,종호", "games": 4, "goals": 0, "assists": 0}, {"name": "곽준근", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 3, "assists": 2}, {"name": "장세영", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "박민호", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "공성우", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "문태진", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 2, "assists": 0}, {"name": "김원진", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "송하섭", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 2, "assists": 0}, {"name": "김성수", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "전제건", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "유재우", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "정수빈", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "김성해", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "정인엽", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "한승주", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "이재하", "team": null, "teamLabel": "준근,세영", "games": 4, "goals": 0, "assists": 0}, {"name": "이범영", "team": null, "teamLabel": "특별게스트", "games": 3, "goals": 2, "assists": 0}], "note": "자체 컵대회 · 우승: 1팀(2승2무, 10득 4실) · 2위: 2팀(1승1무2패) · 3위: 3팀(1승1무2패) · MVP: 공성우, 김영식", "isDemo": false, "quarterEvents": [{"quarter": 1, "team": "주한종호", "scorer": "이장욱", "assist": "김기현"}, {"quarter": 1, "team": "영국종휘", "scorer": "정용철", "assist": "전영국"}, {"quarter": 2, "team": "준근세영", "scorer": "문태진", "assist": ""}, {"quarter": 2, "team": "영국종휘", "scorer": "홍준표", "assist": "김종휘"}, {"quarter": 3, "team": "준근세영", "scorer": "곽준근", "assist": ""}, {"quarter": 3, "team": "주한종호", "scorer": "김영식", "assist": "최리오"}, {"quarter": 3, "team": "주한종호", "scorer": "김영식", "assist": ""}, {"quarter": 4, "team": "영국종휘", "scorer": "홍준표", "assist": "전영국"}, {"quarter": 4, "team": "영국종휘", "scorer": "홍준표", "assist": "이우진"}, {"quarter": 4, "team": "영국종휘", "scorer": "전영국", "assist": ""}, {"quarter": 4, "team": "영국종휘", "scorer": "이도현", "assist": "정용철"}, {"quarter": 4, "team": "주한종호", "scorer": "김기현", "assist": ""}, {"quarter": 5, "team": "영국종휘", "scorer": "신동철", "assist": ""}, {"quarter": 5, "team": "영국종휘", "scorer": "홍준표", "assist": ""}, {"quarter": 5, "team": "영국종휘", "scorer": "정용철", "assist": "전영국"}, {"quarter": 5, "team": "영국종휘", "scorer": "이우진", "assist": ""}, {"quarter": 5, "team": "준근세영", "scorer": "송하섭", "assist": ""}, {"quarter": 6, "team": "준근세영", "scorer": "이범영", "assist": "곽준근"}, {"quarter": 6, "team": "준근세영", "scorer": "이범영", "assist": ""}, {"quarter": 6, "team": "준근세영", "scorer": "송하섭", "assist": ""}, {"quarter": 6, "team": "준근세영", "scorer": "문태진", "assist": "곽준근"}, {"quarter": 6, "team": "준근세영", "scorer": "곽준근", "assist": ""}, {"quarter": 6, "team": "준근세영", "scorer": "곽준근", "assist": ""}]}, {"id": "m_excel_6", "matchType": "internal", "teamAName": "팀 준표", "teamBName": "팀 동철", "date": "2026-11-04", "scoreA": 4, "scoreB": 5, "playerStats": [{"name": "홍준표", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "여영현", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "조철남", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "박민호", "team": "A", "teamLabel": "준표", "games": 1, "goals": 2, "assists": 0}, {"name": "박세창", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "이재하", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정병관", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "권도균", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "전영국", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "최리오", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 1}, {"name": "한승주", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "곽준근", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "김동환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "백준규", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "송하섭", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 1}, {"name": "전제건", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "유승빈", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정용철", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "신동철", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "정성욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "정수빈", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "한대호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "신종호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "강동규", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김성수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 2, "assists": 1}, {"name": "이장욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}, {"name": "이도현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이정운", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김병근", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김상진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이태림", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "장세영", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김원진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 1}, {"name": "최명훈", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김종휘", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}, {"name": "이우진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 1}], "note": "4분기 정기 자체전", "isDemo": false, "quarterEvents": [{"quarter": 1, "team": "준표", "scorer": "최리오", "assist": ""}, {"quarter": 1, "team": "동철", "scorer": "이장욱", "assist": "김성수"}, {"quarter": 1, "team": "준표", "scorer": "박민호", "assist": "송하섭"}, {"quarter": 2, "team": "동철", "scorer": "김성수", "assist": ""}, {"quarter": 2, "team": "동철", "scorer": "김성수", "assist": ""}, {"quarter": 3, "team": "준표", "scorer": "박민호", "assist": "최리오"}, {"quarter": 3, "team": "준표", "scorer": "송하섭", "assist": ""}, {"quarter": 5, "team": "동철", "scorer": "이우진", "assist": "김원진"}, {"quarter": 5, "team": "동철", "scorer": "김종휘", "assist": "이우진"}]}, {"id": "m_excel_7", "matchType": "internal", "teamAName": "팀 준표", "teamBName": "팀 동철", "date": "2026-11-12", "scoreA": 5, "scoreB": 2, "playerStats": [{"name": "김진환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "여영현", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "박민호", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 2}, {"name": "박세창", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "이재하", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "권도균", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "전영국", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "최리오", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "김정환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "송하섭", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "유승빈", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "유재우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정용철", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "공성우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "박정혁", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 1}, {"name": "홍준표", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정성욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}, {"name": "구자민", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "신종호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김성수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이장욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김기현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이도현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "황인호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김병근", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "유재준", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이태림", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "장세영", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김종휘", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "함기수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이우진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 2}, {"name": "신동철", "team": "B", "teamLabel": "동철", "games": 1, "goals": 1, "assists": 0}], "note": "4분기 비정기 자체전", "isDemo": false, "quarterEvents": [{"quarter": 2, "team": "준표", "scorer": "박민호", "assist": "송하섭"}, {"quarter": 2, "team": "준표", "scorer": "전영국", "assist": "박정혁"}, {"quarter": 3, "team": "준표", "scorer": "김진환", "assist": "공성우"}, {"quarter": 3, "team": "동철", "scorer": "정성욱", "assist": "이우진"}, {"quarter": 3, "team": "동철", "scorer": "신동철", "assist": "이우진"}, {"quarter": 4, "team": "준표", "scorer": "박정혁", "assist": "박민호"}, {"quarter": 4, "team": "준표", "scorer": "정용철", "assist": "박민호"}]}, {"id": "m_excel_8", "matchType": "internal", "teamAName": "팀 준표", "teamBName": "팀 동철", "date": "2026-11-18", "scoreA": 4, "scoreB": 6, "playerStats": [{"name": "여영현", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "조철남", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "박민호", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "박세창", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정병관", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "강성수", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "전영국", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "김동환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "김정환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "송하섭", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "유승빈", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "유재우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정용철", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "최아론", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "공성우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "박정혁", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "홍준표", "team": "A", "teamLabel": "준표", "games": 1, "goals": 2, "assists": 0}, {"name": "김주한", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "강동규", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김성수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이장욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 2, "assists": 0}, {"name": "정인엽", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김기현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이도현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "황인호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김병근", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김상진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "유재준", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김성해", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "장세영", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김영식", "team": "B", "teamLabel": "동철", "games": 1, "goals": 3, "assists": 0}, {"name": "김원진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 1}, {"name": "김종휘", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 1}, {"name": "이우진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 1}, {"name": "신동철", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}], "note": "4분기 정기 자체전", "isDemo": false, "quarterEvents": [{"quarter": 1, "team": "동철", "scorer": "이장욱", "assist": "장세영"}, {"quarter": 1, "team": "준표", "scorer": "전영국", "assist": "정병관"}, {"quarter": 2, "team": "준표", "scorer": "박민호", "assist": ""}, {"quarter": 2, "team": "준표", "scorer": "홍준표", "assist": "박민호"}, {"quarter": 3, "team": "동철", "scorer": "이장욱", "assist": ""}, {"quarter": 3, "team": "동철", "scorer": "OG", "assist": ""}, {"quarter": 4, "team": "동철", "scorer": "김영식", "assist": "김종휘"}, {"quarter": 4, "team": "동철", "scorer": "김영식", "assist": "김원진"}, {"quarter": 4, "team": "동철", "scorer": "김영식", "assist": "이우진"}, {"quarter": 5, "team": "준표", "scorer": "홍준표", "assist": ""}]}, {"id": "m_excel_9", "matchType": "internal", "teamAName": "팀 준표", "teamBName": "팀 동철", "date": "2026-11-24", "scoreA": 3, "scoreB": 6, "playerStats": [{"name": "여영현", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "박민호", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "박세창", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "이재하", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "정병관", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "전영국", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "백준규", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "송하섭", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "유승빈", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "유재우", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "정용철", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 1}, {"name": "최아론", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "박정혁", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "전재원", "team": "A", "teamLabel": "준표", "games": 1, "goals": 0, "assists": 0}, {"name": "김진환", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "홍준표", "team": "A", "teamLabel": "준표", "games": 1, "goals": 1, "assists": 0}, {"name": "김주한", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김성수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이장욱", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "문태진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 2}, {"name": "이도현", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "황인호", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김상진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이길용", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "유재준", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 1}, {"name": "김성해", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "이태림", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "장세영", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "김영식", "team": "B", "teamLabel": "동철", "games": 1, "goals": 2, "assists": 2}, {"name": "이우진", "team": "B", "teamLabel": "동철", "games": 1, "goals": 2, "assists": 0}, {"name": "신동철", "team": "B", "teamLabel": "동철", "games": 1, "goals": 0, "assists": 0}, {"name": "함기수", "team": "B", "teamLabel": "동철", "games": 1, "goals": 2, "assists": 0}], "note": "4분기 비정기 자체전", "isDemo": false, "quarterEvents": [{"quarter": 2, "team": "동철", "scorer": "김영식", "assist": "문태진"}, {"quarter": 2, "team": "동철", "scorer": "함기수", "assist": "유재준"}, {"quarter": 2, "team": "동철", "scorer": "김영식", "assist": ""}, {"quarter": 2, "team": "동철", "scorer": "함기수", "assist": "문태진"}, {"quarter": 3, "team": "준표", "scorer": "홍준표", "assist": ""}, {"quarter": 3, "team": "동철", "scorer": "이우진", "assist": "김영식"}, {"quarter": 3, "team": "동철", "scorer": "이우진", "assist": "김영식"}, {"quarter": 4, "team": "준표", "scorer": "박민호", "assist": "정용철"}, {"quarter": 5, "team": "준표", "scorer": "김진환", "assist": "이재하"}]}]};
 
     function normalizeMatch(m) {
@@ -1696,6 +1909,8 @@
             gkQuarters: 0,
             gkCleanSheets: 0,
             gkConceded: 0,
+            cupWins: 0,
+            cupWinList: [],
             recentMatches: [],
             duoMap: new Map()
           });
@@ -1724,6 +1939,26 @@
         const cupStandings = (m.matchType === 'cup' && m.cupDetails && Array.isArray(m.cupDetails.standings))
           ? m.cupDetails.standings
           : null;
+        if (cupStandings && m.cupDetails && m.cupDetails.rosters) {
+          const winRow = cupStandings.find((st) => String(st.rank || '').includes('우승'));
+          if (winRow && winRow.team) {
+            const winRoster = m.cupDetails.rosters[winRow.team] || [];
+            const seenWin = new Set();
+            winRoster.forEach((wn) => {
+              const nm = String(wn || '').trim();
+              if (!nm || seenWin.has(nm)) return;
+              seenWin.add(nm);
+              const wEntry = ensureEntry(nm);
+              wEntry.cupWins += 1;
+              if (!Array.isArray(wEntry.cupWinList)) wEntry.cupWinList = [];
+              wEntry.cupWinList.push({
+                date: m.date || '',
+                team: winRow.team,
+                note: (m.note || '컵대회').split('·')[0].trim()
+              });
+            });
+          }
+        }
 
         if (Array.isArray(m.playerStats)) {
           m.playerStats.forEach((p) => {
@@ -1950,6 +2185,7 @@
     }
 
     function getScopedMetric(p, key, isQuarterScope) {
+      if (key === 'cupWins') return Number(p.cupWins) || 0;
       if (isQuarterScope) {
         if (key === 'appearances') return p.fieldQuarters || 0;
         if (key === 'wins') return p.qWins || 0;
@@ -1996,15 +2232,19 @@
       const mtLabel = mtSel && mtSel.options[mtSel.selectedIndex] ? mtSel.options[mtSel.selectedIndex].text : '통합';
 
       titleEl.textContent = p.name;
+      const [pLblA, pLblB] = getCurrentPlayerPeriodTeamLabels();
       if (p.quarterlyTeam === 'A') {
-        teamBadge.textContent = '팀 준표';
+        teamBadge.textContent = pLblA;
         teamBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700';
       } else if (p.quarterlyTeam === 'B') {
-        teamBadge.textContent = '팀 동철';
+        teamBadge.textContent = pLblB;
         teamBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700';
       } else {
         teamBadge.textContent = '이벤트';
         teamBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700';
+      }
+      if (p.cupWins > 0) {
+        teamBadge.textContent = `${teamBadge.textContent} · 🏆 우승 ${p.cupWins}회`;
       }
       subEl.textContent = `${periodLabel} · ${mtLabel}`;
 
@@ -2034,7 +2274,18 @@
           `).join('')
         : '<p class="text-xs text-slate-400">득점-도움 합작 기록이 아직 없습니다.</p>';
 
+      const cupWinsCardHtml = (p.cupWins > 0) ? `
+        <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-3 mb-2.5">
+          <p class="text-xs font-extrabold text-amber-800">🏆 컵대회 우승 (${p.cupWins}회)</p>
+          <ul class="mt-1 space-y-0.5">
+            ${(Array.isArray(p.cupWinList) ? p.cupWinList : []).map((cw) => `
+              <li class="text-[11px] font-semibold text-amber-900">· ${escapeHtml(cw.date)}${cw.note ? ` · ${escapeHtml(cw.note)}` : ''} · ${escapeHtml(cw.team)}</li>
+            `).join('')}
+          </ul>
+        </div>
+      ` : '';
       bodyEl.innerHTML = `
+        ${cupWinsCardHtml}
         <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
             <p class="text-[11px] font-semibold text-slate-500">경기 전적 (${p.matches}경기)</p>
@@ -2062,6 +2313,7 @@
     }
 
     function renderPlayersView() {
+      syncTeamFilterSelectLabels();
       const periodMode = document.getElementById('periodModeSelect').value;
       const periodValue = document.getElementById('periodValueSelect').value;
       const matchTypeFilter = document.getElementById('playerMatchTypeFilterSelect').value;
@@ -2233,9 +2485,9 @@
             : gkList.map((p, idx) => {
                 let teamPill = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">이벤트</span>';
                 if (p.quarterlyTeam === 'A') {
-                  teamPill = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">팀 준표</span>';
+                  teamPill = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">${escapeHtml(getCurrentPlayerPeriodTeamLabels()[0])}</span>`;
                 } else if (p.quarterlyTeam === 'B') {
-                  teamPill = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">팀 동철</span>';
+                  teamPill = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">${escapeHtml(getCurrentPlayerPeriodTeamLabels()[1])}</span>`;
                 }
                 return `
                   <tr class="hover:bg-slate-50/80 transition text-center">
@@ -2309,6 +2561,7 @@
           <th class="sticky-col-1 py-2.5 px-2 text-center whitespace-nowrap">순위</th>
           ${thBtn('name', '선수', 'sticky-col-2')}
           ${hideTeamCol ? '' : '<th id="playerTeamColHeader" class="py-2.5 px-2 text-center whitespace-nowrap">소속</th>'}
+          ${thBtn('cupWins', '우승')}
           ${thBtn('appearances', isQuarterScope ? '출전Q' : '경기')}
           ${thBtn('wins', '승')}
           ${thBtn('draws', '무')}
@@ -2352,7 +2605,7 @@
       });
 
       const tbody = document.getElementById('playerLeaderboardBody');
-      const colSpan = hideTeamCol ? 13 : 14;
+      const colSpan = hideTeamCol ? 14 : 15;
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
@@ -2372,9 +2625,9 @@
 
         let teamPill = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">이벤트</span>';
         if (p.quarterlyTeam === 'A') {
-          teamPill = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">팀 준표</span>';
+          teamPill = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">${escapeHtml(getCurrentPlayerPeriodTeamLabels()[0])}</span>`;
         } else if (p.quarterlyTeam === 'B') {
-          teamPill = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">팀 동철</span>';
+          teamPill = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">${escapeHtml(getCurrentPlayerPeriodTeamLabels()[1])}</span>`;
         }
 
         const appVal = isQuarterScope ? `${fmtStatNum(p.fieldQuarters)}Q` : fmtStatNum(p.matches);
@@ -2394,6 +2647,7 @@
             <td class="sticky-col-1 py-2.5 px-2 text-center">${rankBadge}</td>
             <td class="sticky-col-2 py-2.5 px-2 text-center font-bold text-slate-900 whitespace-nowrap"><button type="button" data-player-detail="${escapeHtml(p.name)}" class="hover:text-emerald-700 hover:underline cursor-pointer">${escapeHtml(p.name)}</button></td>
             ${hideTeamCol ? '' : `<td class="py-2.5 px-2 text-center whitespace-nowrap">${teamPill}</td>`}
+            <td class="py-2.5 px-2 text-center text-xs font-bold ${p.cupWins > 0 ? 'text-amber-600' : 'text-slate-300'}">${p.cupWins > 0 ? `🏆${p.cupWins}` : '-'}</td>
             <td class="py-2.5 px-2 text-center text-slate-700 font-semibold">${appVal}</td>
             <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${wVal}</td>
             <td class="py-2.5 px-2 text-center text-slate-500">${dVal}</td>
@@ -2465,7 +2719,7 @@
         if (type === 'internal') {
           qInternal += 1;
           if (a === b) qInternalDraws += 1;
-          if (m.teamAName === '팀 준표' || (m.teamAName || '').startsWith('팀 준표') || (m.teamAName || '').startsWith('A팀')) {
+          if (type === 'internal') {
             hasJunpyoDongcheol = true;
             if (a > b) qWinsA += 1;
             else if (b > a) qWinsB += 1;
@@ -2485,7 +2739,7 @@
           <div class="space-y-2">
             <div class="grid grid-cols-3 gap-3 text-center">
               <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm text-center">
-                <p class="text-xs font-semibold text-slate-900 truncate">팀 준표</p>
+                <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(getTeamLabelsForQuarter(selectedMatchQuarter)[0])}</p>
                 <p class="text-2xl font-extrabold text-slate-900 mt-1">${qWinsA}승</p>
               </div>
               <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm text-center">
@@ -2493,7 +2747,7 @@
                 <p class="text-2xl font-extrabold text-slate-900 mt-1">${qDrawsAB}무</p>
               </div>
               <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm text-center">
-                <p class="text-xs font-semibold text-slate-900 truncate">팀 동철</p>
+                <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(getTeamLabelsForQuarter(selectedMatchQuarter)[1])}</p>
                 <p class="text-2xl font-extrabold text-slate-900 mt-1">${qWinsB}승</p>
               </div>
             </div>
@@ -2943,7 +3197,10 @@
       '진분홍': '#db2777',
       '빨강': '#dc2626',
       '주황': '#ea580c',
-      '노랑': '#facc15'
+      '노랑': '#facc15',
+      '초록': '#16a34a',
+      '보라': '#7c3aed',
+      '하늘': '#0ea5e9'
     };
     function renderUniformChipHtml(teamLabel, colorName) {
       const hex = UNIFORM_DOT_HEX[colorName];
@@ -2960,7 +3217,36 @@
       return `${dateStr} (${dayName})`;
     }
 
-    function getScheduleVoteOpenUtcMs(dateStr) {
+    function parseKstDateTimeToUtcMs(str) {
+      const s = String(str || '').trim().replace('T', ' ');
+      const m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})\s+(\d{1,2}):(\d{2})/);
+      if (!m) return null;
+      const y = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10);
+      const da = parseInt(m[3], 10);
+      const hh = parseInt(m[4], 10);
+      const mm = parseInt(m[5], 10);
+      if (!y || mo < 1 || mo > 12 || da < 1 || da > 31) return null;
+      return Date.UTC(y, mo - 1, da, hh - 9, mm, 0);
+    }
+
+    function normalizeDateTimeForSheet(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      return s.replace('T', ' ').slice(0, 16);
+    }
+
+    function normalizeDateTimeForInput(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      const m = s.replace('T', ' ').match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})\s+(\d{1,2}):(\d{2})/);
+      if (!m) return '';
+      return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}T${String(m[4]).padStart(2, '0')}:${String(m[5]).padStart(2, '0')}`;
+    }
+
+    function getScheduleVoteOpenUtcMs(dateStr, customOpenStr) {
+      const customMs = parseKstDateTimeToUtcMs(customOpenStr);
+      if (customMs) return customMs;
       const parts = String(dateStr || '').trim().split('-');
       if (parts.length !== 3) return null;
       const y = parseInt(parts[0], 10);
@@ -2976,48 +3262,61 @@
     function formatVoteOpenLabel(openUtcMs) {
       if (!openUtcMs) return '';
       const kst = new Date(openUtcMs + 9 * 60 * 60 * 1000);
-      return `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일(일) 12:00`;
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const dow = days[kst.getUTCDay()] || '';
+      const hh = String(kst.getUTCHours()).padStart(2, '0');
+      const mm = String(kst.getUTCMinutes()).padStart(2, '0');
+      return `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일(${dow}) ${hh}:${mm}`;
     }
 
-    function isScheduleVoteNotOpenYet(dateStr, category) {
+    function isScheduleVoteNotOpenYet(dateStr, category, customOpenStr) {
       const cat = String(category || '');
       if (cat.includes('회식') || cat.includes('레슨')) return false;
-      const openUtcMs = getScheduleVoteOpenUtcMs(dateStr);
+      const openUtcMs = getScheduleVoteOpenUtcMs(dateStr, customOpenStr);
       if (!openUtcMs) return false;
       return Date.now() < openUtcMs;
     }
 
-    function getScheduleCheckInWindow(dateStr, timeStr) {
+    function getScheduleCheckInWindow(dateStr, timeStr, customOpenStr, customCloseStr) {
+      const customOpen = parseKstDateTimeToUtcMs(customOpenStr);
+      const customClose = parseKstDateTimeToUtcMs(customCloseStr);
       const parts = String(dateStr || '').trim().split('-');
-      if (parts.length !== 3) return null;
+      if (parts.length !== 3) {
+        return (customOpen && customClose) ? { openUtcMs: customOpen, closeUtcMs: customClose } : null;
+      }
       const y = parseInt(parts[0], 10);
       const m = parseInt(parts[1], 10);
       const d = parseInt(parts[2], 10);
       if (!y || !m || !d) return null;
       const baseUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0) - 9 * 60 * 60 * 1000;
       const matches = Array.from(String(timeStr || '').matchAll(/(\d{1,2})\s*:\s*(\d{2})/g));
-      if (matches.length === 0) {
-        return { openUtcMs: baseUtcMs, closeUtcMs: baseUtcMs + 24 * 60 * 60 * 1000 - 1 };
-      }
-      const sh = parseInt(matches[0][1], 10);
-      const sm = parseInt(matches[0][2], 10);
-      const startMin = sh * 60 + sm;
-      let endMin = startMin + 120;
-      if (matches.length >= 2) {
-        const eh = parseInt(matches[1][1], 10);
-        const em = parseInt(matches[1][2], 10);
-        endMin = eh * 60 + em;
-        if (endMin <= startMin) endMin += 24 * 60;
+      let defOpen = baseUtcMs;
+      let defClose = baseUtcMs + 24 * 60 * 60 * 1000 - 1;
+      if (matches.length > 0) {
+        const sh = parseInt(matches[0][1], 10);
+        const sm = parseInt(matches[0][2], 10);
+        const startMin = sh * 60 + sm;
+        let endMin = startMin + 120;
+        if (matches.length >= 2) {
+          const eh = parseInt(matches[1][1], 10);
+          const em = parseInt(matches[1][2], 10);
+          endMin = eh * 60 + em;
+          if (endMin <= startMin) endMin += 24 * 60;
+        }
+        // 기본값: 경기 시작 1시간 전 ~ 경기 마감 1시간 전
+        defOpen = baseUtcMs + (startMin - 60) * 60000;
+        defClose = baseUtcMs + (endMin - 60) * 60000;
+        if (defClose <= defOpen) defClose = baseUtcMs + endMin * 60000;
       }
       return {
-        openUtcMs: baseUtcMs + (startMin - 60) * 60000,
-        closeUtcMs: baseUtcMs + (24 * 60 + 11 * 60) * 60000
+        openUtcMs: customOpen || defOpen,
+        closeUtcMs: customClose || defClose
       };
     }
 
     function isScheduleCheckInOpen(sched) {
       if (!sched || !sched.date || !isScheduleVotingEnabled(sched)) return false;
-      const win = getScheduleCheckInWindow(sched.date, sched.time);
+      const win = getScheduleCheckInWindow(sched.date, sched.time, sched.checkInOpenAt, sched.checkInCloseAt);
       if (!win) return false;
       const now = Date.now();
       return now >= win.openUtcMs && now <= win.closeUtcMs;
@@ -3036,7 +3335,9 @@
       return `${String(kst.getUTCHours()).padStart(2, '0')}:${String(kst.getUTCMinutes()).padStart(2, '0')}`;
     }
 
-    function isScheduleVoteClosed(dateStr, timeStr) {
+    function isScheduleVoteClosed(dateStr, timeStr, customCloseStr) {
+      const customCloseMs = parseKstDateTimeToUtcMs(customCloseStr);
+      if (customCloseMs) return Date.now() >= customCloseMs;
       const parts = String(dateStr || '').trim().split('-');
       if (parts.length !== 3) return false;
       const y = parseInt(parts[0], 10);
@@ -3079,22 +3380,32 @@
         if (isVoteAdmin()) adminSchedBtn.classList.remove('hidden');
         else adminSchedBtn.classList.add('hidden');
       }
+      const qcBtn = document.getElementById('openQuarterCaptainModalBtn');
+      if (qcBtn) {
+        if (isVoteAdmin()) qcBtn.classList.remove('hidden');
+        else qcBtn.classList.add('hidden');
+      }
       const roundMap = getRegularRoundMap();
       const container = document.getElementById('scheduleListContainer');
       const filterEl = document.getElementById('scheduleFilterSelect');
-      const filter = filterEl ? filterEl.value : 'ALL';
+      const filter = filterEl ? filterEl.value : 'upcoming';
       const nowLocal = new Date();
       const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+
+      const cmpAsc = (a, b) => (a.date || '').localeCompare(b.date || '') || (a.time || '').localeCompare(b.time || '');
+      const cmpDesc = (a, b) => (b.date || '').localeCompare(a.date || '') || (b.time || '').localeCompare(a.time || '');
 
       let list = [...(state.schedules || [])];
       if (filter === 'upcoming') {
         list = list.filter((s) => (s.date || '') >= todayStr);
-        list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        list.sort(cmpAsc);
       } else if (filter === 'past') {
         list = list.filter((s) => (s.date || '') < todayStr);
-        list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        list.sort(cmpDesc);
       } else {
-        list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const upList = list.filter((s) => (s.date || '') >= todayStr).sort(cmpAsc);
+        const pastList = list.filter((s) => (s.date || '') < todayStr).sort(cmpDesc);
+        list = [...upList, ...pastList];
       }
 
       if (list.length === 0) {
@@ -3121,8 +3432,9 @@
         let uniformHtml = '';
         try {
           if (s.uniformA || s.uniformB) {
-            const uA = renderUniformChipHtml('팀 준표', String(s.uniformA || '').trim());
-            const uB = renderUniformChipHtml('팀 동철', String(s.uniformB || '').trim());
+            const [schedTeamA, schedTeamB] = getTeamNamesForDate(s.date);
+            const uA = renderUniformChipHtml(schedTeamA, String(s.uniformA || '').trim());
+            const uB = renderUniformChipHtml(schedTeamB, String(s.uniformB || '').trim());
             if (uA || uB) uniformHtml = `<div class="flex flex-wrap items-center gap-1.5 mt-2">${uA}${uB}</div>`;
           }
         } catch (uErr) {}
@@ -3187,28 +3499,261 @@
 
     function getDefaultCoachForTeam(teamName, schedId) {
       const tStr = String(teamName || '').trim();
+      let schedDate = '';
+      if (schedId) {
+        const schedObj = (Array.isArray(state.schedules) ? state.schedules : []).find((x) => x.id === schedId || getScheduleVoteKey(x) === schedId);
+        if (schedObj && schedObj.date) schedDate = schedObj.date;
+      }
+      const qInfo = getTeamInfoForDate(schedDate);
       if (schedId) {
         const capVote = (Array.isArray(state.votes) ? state.votes : []).find((v) =>
           v.scheduleId === schedId &&
           (v.role === 'captain' || v.status === '팀장참석') &&
-          (v.team === tStr || (tStr.includes('준표') && String(v.team || '').includes('준표')) || (tStr.includes('동철') && String(v.team || '').includes('동철')))
+          (v.team === tStr ||
+            (tStr === qInfo.A && String(v.team || '') === qInfo.A) ||
+            (tStr === qInfo.B && String(v.team || '') === qInfo.B) ||
+            (tStr.includes('준표') && String(v.team || '').includes('준표')) ||
+            (tStr.includes('동철') && String(v.team || '').includes('동철')))
         );
         if (capVote && capVote.name) return capVote.name;
       }
-      if (tStr === 'A' || tStr.includes('준표')) return '홍준표';
-      if (tStr === 'B' || tStr.includes('동철')) return '신동철';
+      if (tStr === 'A' || tStr === qInfo.A) return qInfo.captainA || '';
+      if (tStr === 'B' || tStr === qInfo.B) return qInfo.captainB || '';
+      if (tStr.includes('준표')) return '홍준표';
+      if (tStr.includes('동철')) return '신동철';
       return '';
     }
 
-    function initQuarterData() {
+    let activeMaxQuarters = 5;
+    let modalCustomTeamsPool = [];
+    let draftLineupByTeam = {};
+
+    function isMultiTeamMatchModal() {
+      const type = (document.getElementById('matchTypeInput') || {}).value || 'internal_regular';
+      return (type === 'external' || type === 'cup') && modalCustomTeamsPool.length >= 3;
+    }
+
+    function renderMultiTeamNamesInputs() {
+      const row = document.getElementById('multiTeamNamesRow');
+      const twoRow = document.getElementById('customTeamNamesRow');
+      if (!row || !twoRow) return;
+      const isMulti = isMultiTeamMatchModal();
+      row.classList.toggle('hidden', !isMulti);
+      if (isMulti) {
+        twoRow.classList.add('hidden');
+        row.innerHTML = modalCustomTeamsPool.map((t, i) => `
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">${i + 1}팀 이름 / 팀장</label>
+            <input type="text" data-multi-team-idx="${i}" value="${escapeHtml(t)}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        `).join('');
+        row.querySelectorAll('[data-multi-team-idx]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const idx = Number(inp.getAttribute('data-multi-team-idx'));
+            const oldName = modalCustomTeamsPool[idx];
+            const newName = inp.value.trim() || `${idx + 1}팀`;
+            modalCustomTeamsPool[idx] = newName;
+            if (oldName && oldName !== newName) {
+              if (draftLineupByTeam[oldName]) {
+                draftLineupByTeam[newName] = draftLineupByTeam[oldName];
+                delete draftLineupByTeam[oldName];
+              }
+              for (let q = 1; q <= 10; q++) {
+                if (quarterData[q] && quarterData[q].matchTeamA === oldName) quarterData[q].matchTeamA = newName;
+                if (quarterData[q] && quarterData[q].matchTeamB === oldName) quarterData[q].matchTeamB = newName;
+              }
+            }
+            syncQuarterMatchupUI();
+            renderMultiTeamRosters();
+            syncPlayerTeamInputOptions();
+          });
+        });
+      }
+    }
+
+    function syncPlayerTeamInputOptions() {
+      const sel = document.getElementById('playerTeamInput');
+      if (!sel) return;
+      if (isMultiTeamMatchModal()) {
+        const curVal = sel.value;
+        sel.innerHTML = modalCustomTeamsPool.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+        if (modalCustomTeamsPool.includes(curVal)) sel.value = curVal;
+      } else {
+        const { teamA, teamB } = getModalTeamNames();
+        const curVal = sel.value === 'B' ? 'B' : 'A';
+        sel.innerHTML = `<option value="A">${escapeHtml(teamA)}</option><option value="B">${escapeHtml(teamB)}</option>`;
+        sel.value = curVal;
+      }
+    }
+
+    function renderMultiTeamRosters() {
+      const multiGrid = document.getElementById('multiTeamRostersGrid');
+      const twoGrid = document.getElementById('twoTeamRostersGrid');
+      if (!multiGrid || !twoGrid) return;
+      const isMulti = isMultiTeamMatchModal();
+      multiGrid.classList.toggle('hidden', !isMulti);
+      twoGrid.classList.toggle('hidden', isMulti);
+      if (!isMulti) return;
+
+      const palette = [
+        'border-blue-200 text-blue-700 bg-blue-50',
+        'border-rose-200 text-rose-700 bg-rose-50',
+        'border-emerald-200 text-emerald-700 bg-emerald-50',
+        'border-amber-200 text-amber-700 bg-amber-50',
+        'border-purple-200 text-purple-700 bg-purple-50',
+        'border-cyan-200 text-cyan-700 bg-cyan-50'
+      ];
+      multiGrid.innerHTML = modalCustomTeamsPool.map((tName, idx) => {
+        const arr = Array.isArray(draftLineupByTeam[tName]) ? draftLineupByTeam[tName] : [];
+        const clr = palette[idx % palette.length];
+        const [bdr, txt, badgeBg] = clr.split(' ');
+        const chips = arr.length === 0
+          ? '<span class="text-[11px] text-slate-400">명단이 비어 있습니다.</span>'
+          : arr.map((p, pIdx) => `
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-xs font-semibold ${badgeBg} ${bdr} text-slate-900">
+                <span>${escapeHtml(p)}</span>
+                <button type="button" data-mt-del-team="${escapeHtml(tName)}" data-mt-del-idx="${pIdx}" class="text-slate-400 hover:text-rose-600 font-bold leading-none cursor-pointer">×</button>
+              </span>
+            `).join('');
+        return `
+          <div class="bg-white border ${bdr} rounded-xl p-2.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold ${txt}">${escapeHtml(tName)}</span>
+              <span class="text-[11px] font-bold ${txt} ${badgeBg} px-2 py-0.5 rounded-full">${arr.length}명</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 min-h-[28px]">${chips}</div>
+          </div>
+        `;
+      }).join('');
+
+      multiGrid.querySelectorAll('[data-mt-del-team]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tName = btn.getAttribute('data-mt-del-team');
+          const pIdx = Number(btn.getAttribute('data-mt-del-idx'));
+          if (Array.isArray(draftLineupByTeam[tName])) {
+            draftLineupByTeam[tName].splice(pIdx, 1);
+            renderMultiTeamRosters();
+          }
+        });
+      });
+    }
+
+    function renderQuarterSelectorPills() {
+      const wrap = document.getElementById('quarterSelectorPills');
+      if (!wrap) return;
+      const pills = Array.from({ length: activeMaxQuarters }, (_, idx) => {
+        const q = idx + 1;
+        const active = q === activeMatchQuarter;
+        const cls = active
+          ? 'q-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-emerald-700 text-white cursor-pointer'
+          : 'q-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer hover:bg-slate-50';
+        return `<button type="button" data-q-select="${q}" class="${cls}">${q}쿼터</button>`;
+      }).join('');
+      const addBtn = activeMaxQuarters < 10
+        ? `<button type="button" id="addMatchQuarterBtn" class="px-2.5 py-1 text-xs font-bold rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-dashed border-slate-300 cursor-pointer">+ 쿼터 추가</button>`
+        : '';
+      wrap.innerHTML = pills + addBtn;
+
+      wrap.querySelectorAll('[data-q-select]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMatchQuarter = parseInt(btn.getAttribute('data-q-select'), 10) || 1;
+          renderQuarterSelectorPills();
+          syncQuarterMatchupUI();
+          renderQuarterLineupEditor();
+        });
+      });
+      const addEl = document.getElementById('addMatchQuarterBtn');
+      if (addEl) {
+        addEl.addEventListener('click', () => {
+          if (activeMaxQuarters >= 10) return;
+          activeMaxQuarters += 1;
+          activeMatchQuarter = activeMaxQuarters;
+          renderQuarterSelectorPills();
+          syncQuarterMatchupUI();
+          renderQuarterLineupEditor();
+          showToast(`${activeMaxQuarters}쿼터가 추가되었습니다.`);
+        });
+      }
+    }
+
+    function getQuarterTeamLabels(q) {
+      const qObj = quarterData[q];
+      if (qObj && qObj.matchTeamA && qObj.matchTeamB) {
+        return { teamA: qObj.matchTeamA, teamB: qObj.matchTeamB };
+      }
+      return getModalTeamNames();
+    }
+
+    function syncQuarterMatchupUI() {
+      const bar = document.getElementById('qMatchupBar');
+      const title = document.getElementById('qMatchupTitle');
+      const selA = document.getElementById('qMatchupTeamASel');
+      const selB = document.getElementById('qMatchupTeamBSel');
+      if (!bar || !selA || !selB) return;
+
+      const type = (document.getElementById('matchTypeInput') || {}).value || 'internal_regular';
+      const isMulti = (type === 'external' || type === 'cup') && modalCustomTeamsPool.length >= 3;
+      bar.classList.toggle('hidden', !isMulti);
+      if (!isMulti) return;
+
+      if (title) title.textContent = `${activeMatchQuarter}쿼터 대진`;
+      const qObj = quarterData[activeMatchQuarter] || (quarterData[activeMatchQuarter] = { A: { coach: '', gk: '', on: [], subs: [] }, B: { coach: '', gk: '', on: [], subs: [] } });
+      if (!qObj.matchTeamA) qObj.matchTeamA = modalCustomTeamsPool[0];
+      if (!qObj.matchTeamB) qObj.matchTeamB = modalCustomTeamsPool[1] || modalCustomTeamsPool[0];
+
+      const optsHtml = modalCustomTeamsPool.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      selA.innerHTML = optsHtml;
+      selB.innerHTML = optsHtml;
+      selA.value = qObj.matchTeamA;
+      selB.value = qObj.matchTeamB;
+
+      const qBtnA = document.getElementById('qManageTeamABtn');
+      const qBtnB = document.getElementById('qManageTeamBBtn');
+      if (qBtnA) qBtnA.textContent = qObj.matchTeamA;
+      if (qBtnB) qBtnB.textContent = qObj.matchTeamB;
+      const goalSel = document.getElementById('goalTeamSelect');
+      if (goalSel) {
+        const oA = goalSel.querySelector('option[value="A"]');
+        const oB = goalSel.querySelector('option[value="B"]');
+        if (oA) oA.textContent = qObj.matchTeamA;
+        if (oB) oB.textContent = qObj.matchTeamB;
+      }
+      const lblA = document.getElementById('modalTeamALabel');
+      const lblB = document.getElementById('modalTeamBLabel');
+      if (lblA) lblA.textContent = qObj.matchTeamA;
+      if (lblB) lblB.textContent = qObj.matchTeamB;
+      renderMultiTeamNamesInputs();
+      renderMultiTeamRosters();
+      syncPlayerTeamInputOptions();
+    }
+
+    const qMatchSelA = document.getElementById('qMatchupTeamASel');
+    const qMatchSelB = document.getElementById('qMatchupTeamBSel');
+    if (qMatchSelA && qMatchSelB) {
+      const onMatchupChange = () => {
+        const qObj = quarterData[activeMatchQuarter];
+        if (!qObj) return;
+        qObj.matchTeamA = qMatchSelA.value;
+        qObj.matchTeamB = qMatchSelB.value;
+        syncQuarterMatchupUI();
+      };
+      qMatchSelA.addEventListener('change', onMatchupChange);
+      qMatchSelB.addEventListener('change', onMatchupChange);
+    }
+
+    function initQuarterData(dateStr) {
+      const targetDate = dateStr || (document.getElementById('matchDateInput') || {}).value || '';
+      const qInfo = getTeamInfoForDate(targetDate);
       quarterData = {};
-      for (let q = 1; q <= 5; q++) {
+      for (let q = 1; q <= 10; q++) {
         quarterData[q] = {
-          A: { coach: '홍준표', gk: '', on: [], subs: [] },
-          B: { coach: '신동철', gk: '', on: [], subs: [] }
+          A: { coach: qInfo.captainA || '', gk: '', on: [], subs: [] },
+          B: { coach: qInfo.captainB || '', gk: '', on: [], subs: [] }
         };
       }
       pendingSubOut = null;
+      activeMaxQuarters = 5;
+      if (typeof renderQuarterSelectorPills === 'function') renderQuarterSelectorPills();
     }
 
     function getModalTeamNames() {
@@ -3216,7 +3761,9 @@
       const aInput = document.getElementById('teamANameInput').value.trim();
       const bInput = document.getElementById('teamBNameInput').value.trim();
       if (type === 'internal_regular' || type === 'internal_irregular') {
-        return { teamA: '팀 준표', teamB: '팀 동철', gubun: type === 'internal_irregular' ? '비정기' : '정기', matchType: 'internal' };
+        const mDateVal = (document.getElementById('matchDateInput') || {}).value || '';
+        const [qTeamA, qTeamB] = getTeamNamesForDate(mDateVal);
+        return { teamA: qTeamA, teamB: qTeamB, gubun: type === 'internal_irregular' ? '비정기' : '정기', matchType: 'internal' };
       } else if (type === 'external') {
         return { teamA: aInput || 'FC 포레온', teamB: bInput || '상대팀', gubun: '이벤트', matchType: 'external' };
       } else {
@@ -3225,6 +3772,23 @@
     }
 
     function syncModalMatchTypeUI() {
+      const { teamA: mTeamA, teamB: mTeamB } = getModalTeamNames();
+      const qBtnA = document.getElementById('qManageTeamABtn');
+      const qBtnB = document.getElementById('qManageTeamBBtn');
+      if (qBtnA) qBtnA.textContent = mTeamA;
+      if (qBtnB) qBtnB.textContent = mTeamB;
+      const lineTitleA = document.getElementById('lineupTeamATitle');
+      const lineTitleB = document.getElementById('lineupTeamBTitle');
+      if (lineTitleA) lineTitleA.textContent = mTeamA;
+      if (lineTitleB) lineTitleB.textContent = mTeamB;
+      ['goalTeamSelect', 'lineupAddTeamSelect'].forEach((sid) => {
+        const sel = document.getElementById(sid);
+        if (!sel) return;
+        const oA = sel.querySelector('option[value="A"]');
+        const oB = sel.querySelector('option[value="B"]');
+        if (oA) oA.textContent = mTeamA;
+        if (oB) oB.textContent = mTeamB;
+      });
       const type = document.getElementById('matchTypeInput').value;
       const customRow = document.getElementById('customTeamNamesRow');
       const teamAInput = document.getElementById('teamANameInput');
@@ -3233,13 +3797,15 @@
       if (type === 'internal_regular' || type === 'internal_irregular') {
         customRow.classList.add('hidden');
       } else if (type === 'external') {
-        customRow.classList.remove('hidden');
-        document.getElementById('teamANameInputLabel').textContent = '우리팀 이름';
-        document.getElementById('teamBNameInputLabel').textContent = '상대팀 이름';
+        if (!isMultiTeamMatchModal()) customRow.classList.remove('hidden');
+        else customRow.classList.add('hidden');
+        document.getElementById('teamANameInputLabel').textContent = '이벤트 1팀 / 팀장';
+        document.getElementById('teamBNameInputLabel').textContent = '이벤트 2팀 / 팀장';
         if (!teamAInput.value) teamAInput.value = 'FC 포레온';
-        teamBInput.placeholder = '예: 강동 FC';
+        teamBInput.placeholder = '상대팀 또는 2팀 이름';
       } else {
-        customRow.classList.remove('hidden');
+        if (!isMultiTeamMatchModal()) customRow.classList.remove('hidden');
+        else customRow.classList.add('hidden');
         document.getElementById('teamANameInputLabel').textContent = '컵대회 1팀 이름';
         document.getElementById('teamBNameInputLabel').textContent = '컵대회 2팀 이름';
         if (teamAInput.value === 'FC 포레온') teamAInput.value = '';
@@ -3280,6 +3846,19 @@
     }
 
     function renderLineupLists() {
+      if (isMultiTeamMatchModal()) {
+        renderMultiTeamNamesInputs();
+        renderMultiTeamRosters();
+        syncPlayerTeamInputOptions();
+        return;
+      } else {
+        const mr = document.getElementById('multiTeamNamesRow');
+        const mg = document.getElementById('multiTeamRostersGrid');
+        const tg = document.getElementById('twoTeamRostersGrid');
+        if (mr) mr.classList.add('hidden');
+        if (mg) mg.classList.add('hidden');
+        if (tg) tg.classList.remove('hidden');
+      }
       const renderChips = (list, side) => {
         if (list.length === 0) {
           return '<span class="text-[11px] text-slate-400">명단이 비어 있습니다.</span>';
@@ -3428,9 +4007,11 @@
     function computeQuarterSummary() {
       const fieldQMap = new Map();
       const gkMap = new Map();
-      for (let q = 1; q <= 5; q++) {
+      for (let q = 1; q <= 10; q++) {
         ['A', 'B'].forEach((side) => {
           const st = quarterData[q][side];
+          const qTeamNames = getQuarterTeamLabels(q);
+          const customTeamLabelForSide = side === 'A' ? qTeamNames.teamA : qTeamNames.teamB;
           const qCredits = new Map();
           st.on.forEach((p) => { if (p.name !== st.gk) qCredits.set(p.name, p.q); });
           st.subs.forEach((s) => { if (s.outName !== st.gk) qCredits.set(s.outName, 0.5); });
@@ -3575,6 +4156,16 @@
       else if (cat.includes('컵')) document.getElementById('matchTypeInput').value = 'cup';
       else if (cat.includes('비정기')) document.getElementById('matchTypeInput').value = 'internal_irregular';
       else document.getElementById('matchTypeInput').value = 'internal_regular';
+      modalCustomTeamsPool = [];
+      draftLineupByTeam = {};
+      if (cat.includes('이벤트') || cat.includes('컵')) {
+        const cTeams = parseCustomTeamsList(sched.customTeams);
+        modalCustomTeamsPool = cTeams;
+        const taIn = document.getElementById('teamANameInput');
+        const tbIn = document.getElementById('teamBNameInput');
+        if (taIn) taIn.value = cTeams[0] || (cat.includes('컵') ? '1팀' : 'FC 포레온');
+        if (tbIn) tbIn.value = cTeams.length > 2 ? cTeams.slice(1).join(' / ') : (cTeams[1] || (cat.includes('컵') ? '2팀' : ''));
+      }
 
       const voteKey = getScheduleVoteKey(sched);
       const allVotes = (Array.isArray(state.votes) ? state.votes : []).filter((v) => v.scheduleId === voteKey);
@@ -3582,24 +4173,28 @@
         .filter((v) => v.status === '참석' || v.status === '팀장참석')
         .sort((a, b) => (a.votedAt || '').localeCompare(b.votedAt || ''));
 
+      initQuarterData(sched.date);
       draftLineupA = [];
       draftLineupB = [];
       const seenSchedNames = new Set();
+      const [, schedTeamBName] = getTeamNamesForDate(sched.date);
       confirmed.forEach((v) => {
         const n = (v.name || '').trim();
         if (!n || seenSchedNames.has(n)) return;
         seenSchedNames.add(n);
         const t = String(v.team || '').trim();
-        const isB = t.includes('동철') || t === 'B';
+        const isB = t === schedTeamBName || t.includes('동철') || t === 'B';
         const item = { name: n, origSide: isB ? 'B' : 'A', isLoan: false };
         if (isB) draftLineupB.push(item);
         else draftLineupA.push(item);
       });
 
-      const importedCount = applySavedFormationsToMatchModal(voteKey);
+      const importedCount = confirmed.length > 0 ? applySavedFormationsToMatchModal(voteKey) : 0;
       syncDraftLineupWithVotes(voteKey);
       syncMatchTypeDateVisibility();
       syncModalMatchTypeUI();
+      renderQuarterSelectorPills();
+      syncQuarterMatchupUI();
       renderLineupLists();
       if (importedCount > 0) {
         showToast(`참석 확정 ${confirmed.length}명과 포메이션(${importedCount}개 쿼터)을 불러왔습니다.`);
@@ -3623,7 +4218,7 @@
       });
       draftLineupA = draftLineupA.filter((p) => !excluded.has((p.name || '').trim()));
       draftLineupB = draftLineupB.filter((p) => !excluded.has((p.name || '').trim()));
-      for (let q = 1; q <= 5; q++) {
+      for (let q = 1; q <= 10; q++) {
         ['A', 'B'].forEach((s) => {
           const st = quarterData[q] && quarterData[q][s];
           if (!st) return;
@@ -4973,15 +5568,10 @@
       if (val) applyScheduleToMatchModal(val);
     });
 
-    document.getElementById('loadQ4RosterBtn').addEventListener('click', () => {
-      const q4 = (state.rosters && state.rosters.q4) ? state.rosters.q4 : { teamA: [], teamB: [] };
-      draftLineupA = (q4.teamA || []).map((n) => ({ name: n, origSide: 'A', isLoan: false }));
-      draftLineupB = (q4.teamB || []).map((n) => ({ name: n, origSide: 'B', isLoan: false }));
-      renderLineupLists();
-      showToast('4분기 기본 팀원 명단을 불러왔습니다.');
-    });
+
 
     document.getElementById('matchTypeInput').addEventListener('change', syncModalMatchTypeUI);
+    ['teamANameInput', 'teamBNameInput'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('input', syncModalMatchTypeUI); });
     document.getElementById('teamANameInput').addEventListener('input', syncModalMatchTypeUI);
     document.getElementById('teamBNameInput').addEventListener('input', syncModalMatchTypeUI);
     document.getElementById('eventTeamSelect').addEventListener('change', syncQuarterEventDropdowns);
@@ -5001,6 +5591,17 @@
       const name = document.getElementById('playerNameInput').value.trim();
       if (!name) {
         showToast('선수 이름을 입력해 주세요.');
+        return;
+      }
+      if (isMultiTeamMatchModal()) {
+        if (!Array.isArray(draftLineupByTeam[side])) draftLineupByTeam[side] = [];
+        if (draftLineupByTeam[side].includes(name)) {
+          showToast('이미 해당 팀 명단에 있는 선수입니다.');
+          return;
+        }
+        draftLineupByTeam[side].push(name);
+        document.getElementById('playerNameInput').value = '';
+        renderMultiTeamRosters();
         return;
       }
       const existsInA = draftLineupA.some((p) => p.name === name);
@@ -5404,7 +6005,7 @@
       }));
 
       const quarterDetailsPayload = [];
-      for (let q = 1; q <= 5; q++) {
+      for (let q = 1; q <= 10; q++) {
         ['A', 'B'].forEach((side) => {
           const st = quarterData[q][side];
           const coach = st.coach || '';
@@ -5631,6 +6232,14 @@
         const ubE = document.getElementById('schedUniformBSelect');
         if (uaE) uaE.value = sched.uniformA || '';
         if (ubE) ubE.value = sched.uniformB || '';
+        const voE = document.getElementById('schedVoteOpenInput');
+        const vcE = document.getElementById('schedVoteCloseInput');
+        const coE = document.getElementById('schedCheckInOpenInput');
+        const ccE = document.getElementById('schedCheckInCloseInput');
+        if (voE) voE.value = normalizeDateTimeForInput(sched.voteOpenAt);
+        if (vcE) vcE.value = normalizeDateTimeForInput(sched.voteCloseAt);
+        if (coE) coE.value = normalizeDateTimeForInput(sched.checkInOpenAt);
+        if (ccE) ccE.value = normalizeDateTimeForInput(sched.checkInCloseAt);
       } else {
         editingScheduleOrig = null;
         if (titleEl) titleEl.textContent = '새 일정 추가';
@@ -5645,7 +6254,22 @@
         const ubN = document.getElementById('schedUniformBSelect');
         if (uaN) uaN.value = '';
         if (ubN) ubN.value = '';
+        ['schedVoteOpenInput', 'schedVoteCloseInput', 'schedCheckInOpenInput', 'schedCheckInCloseInput'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
       }
+      const batchPanelEl = document.getElementById('schedBatchPanel');
+      if (batchPanelEl) {
+        if (sched) batchPanelEl.classList.add('hidden');
+        else batchPanelEl.classList.remove('hidden');
+      }
+      if (!sched) resetBatchSchedulePreview();
+      const mcEl = document.getElementById('schedMaxCapInput');
+      if (mcEl) mcEl.value = (sched && sched.maxAttendanceCap) ? sched.maxAttendanceCap : '';
+      syncSchedCategoryUI(sched ? sched.customTeams : []);
+      syncUniformQuickButtons();
+      syncScheduleUniformLabels(document.getElementById('schedDateInput').value);
       scheduleModal.classList.remove('hidden');
       scheduleModal.classList.add('flex');
     }
@@ -5659,6 +6283,539 @@
     scheduleModal.addEventListener('click', (e) => {
       if (e.target === scheduleModal) closeScheduleModal();
     });
+
+    let parsedBatchSchedules = [];
+
+    function resetBatchSchedulePreview() {
+      parsedBatchSchedules = [];
+      const ta = document.getElementById('schedBatchTextarea');
+      const wrap = document.getElementById('schedBatchPreviewWrap');
+      const list = document.getElementById('schedBatchPreviewList');
+      const clearBtn = document.getElementById('schedBatchClearBtn');
+      if (ta) ta.value = '';
+      if (wrap) wrap.classList.add('hidden');
+      if (list) list.innerHTML = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    function normalizeBatchTime(rawTime) {
+      let t = String(rawTime || '').trim();
+      if (!t) return '20:00 ~ 22:00';
+      t = t.replace(/(\d{1,2})\s*시\s*(\d{1,2})\s*분?/g, (_, h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+      t = t.replace(/(\d{1,2})\s*시/g, (_, h) => `${String(h).padStart(2, '0')}:00`);
+      t = t.replace(/\s*[~\-–—]\s*/g, ' ~ ');
+      return t.trim();
+    }
+
+    function parseKakaoScheduleNotice(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return [];
+      const now = new Date();
+      const kstNow = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+      let defaultYear = kstNow.getFullYear();
+      const yearMatch = text.match(/(\d{4})\s*년/);
+      if (yearMatch) defaultYear = Number(yearMatch[1]);
+
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const items = [];
+      for (const line of lines) {
+        if (/^[-‐–—=★☆*\s]+$/.test(line)) continue;
+        // 예: 1. 1/7(목) 20시 ~ 22시, 성내유수지 풋살장 (비정기)
+        const m = line.match(/^(?:\d+\s*[.)]\s*|[-•*]\s*)?(\d{1,2})\s*[./\-]\s*(\d{1,2})(?:\s*\([월화수목금토일]\))?\s*(.*)$/);
+        if (!m) continue;
+        const mo = Number(m[1]);
+        const da = Number(m[2]);
+        if (mo < 1 || mo > 12 || da < 1 || da > 31) continue;
+        let rest = m[3].trim();
+
+        let yr = defaultYear;
+        if (!yearMatch && mo < (kstNow.getMonth() + 1) - 6) {
+          yr += 1;
+        }
+        const dateIso = `${yr}-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}`;
+
+        // 괄호 안 유형/회차 추출
+        let rawTag = '';
+        const tagMatch = rest.match(/\(([^)]+)\)\s*$/);
+        if (tagMatch) {
+          rawTag = tagMatch[1].trim();
+          rest = rest.slice(0, tagMatch.index).trim();
+        }
+
+        // 시간 추출
+        let timeStr = '';
+        const timeMatch = rest.match(/^(\d{1,2}(?::\d{2}|\s*시(?:\s*\d{1,2}\s*분?)?)\s*[~\-–—]\s*\d{1,2}(?::\d{2}|\s*시(?:\s*\d{1,2}\s*분?)?))/);
+        if (timeMatch) {
+          timeStr = normalizeBatchTime(timeMatch[1]);
+          rest = rest.slice(timeMatch[0].length).replace(/^[,/\s]+/, '').trim();
+        } else {
+          const singleTime = rest.match(/^(\d{1,2}(?::\d{2}|\s*시(?:\s*\d{1,2}\s*분?)?))/);
+          if (singleTime) {
+            timeStr = normalizeBatchTime(singleTime[1]);
+            rest = rest.slice(singleTime[0].length).replace(/^[,/\s]+/, '').trim();
+          }
+        }
+
+        const location = rest.replace(/^[,/\s]+/, '').replace(/[,\s]+$/, '').trim();
+        if (!location) continue;
+
+        let category = '정기';
+        let note = '';
+        const tagLower = rawTag.replace(/\s+/g, '');
+        if (tagLower.includes('비정기')) category = '비정기';
+        else if (tagLower.includes('회식')) category = '회식';
+        else if (tagLower.includes('레슨') || tagLower.includes('JRFC')) category = 'JRFC 레슨';
+        else if (tagLower.includes('컵')) category = '컵대회';
+        else if (tagLower.includes('이벤트') || tagLower.includes('친선')) category = '이벤트';
+        else category = '정기';
+
+        const roundMatch = rawTag.match(/(\d+차)/);
+        if (roundMatch) note = roundMatch[1];
+
+        const attendancePoints = category === '정기' ? 3 : (category === '비정기' ? 2 : 0);
+        items.push({
+          checked: true,
+          date: dateIso,
+          time: timeStr || '20:00 ~ 22:00',
+          location,
+          category,
+          note,
+          attendancePoints,
+          uniformA: '',
+          uniformB: ''
+        });
+      }
+      return items;
+    }
+
+    function renderBatchSchedulePreview() {
+      const wrap = document.getElementById('schedBatchPreviewWrap');
+      const list = document.getElementById('schedBatchPreviewList');
+      const submitBtn = document.getElementById('schedBatchSubmitBtn');
+      const clearBtn = document.getElementById('schedBatchClearBtn');
+      if (!wrap || !list || !submitBtn) return;
+
+      if (!parsedBatchSchedules.length) {
+        wrap.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      list.innerHTML = parsedBatchSchedules.map((it, idx) => {
+        const badgeCls = it.category === '정기'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : (it.category === '비정기' ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-slate-100 text-slate-700 border-slate-200');
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-emerald-300 transition">
+            <input type="checkbox" class="sched-batch-chk mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" data-idx="${idx}" ${it.checked ? 'checked' : ''} />
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-900">${escapeHtml(it.date)}</span>
+                <span class="text-[11px] text-slate-500">${escapeHtml(it.time)}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${badgeCls}">${escapeHtml(it.category)}</span>
+                ${it.note ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-700 text-white">${escapeHtml(it.note)}</span>` : ''}
+                <span class="text-[10px] font-semibold text-slate-400">출석 ${it.attendancePoints}P</span>
+              </div>
+              <p class="text-xs text-slate-700 truncate">${escapeHtml(it.location)}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      const updateCount = () => {
+        const cnt = parsedBatchSchedules.filter((x) => x.checked).length;
+        submitBtn.textContent = cnt > 0 ? `선택 일정 일괄 등록 (${cnt}건)` : '등록할 일정을 선택하세요';
+        submitBtn.disabled = cnt === 0;
+        submitBtn.classList.toggle('opacity-50', cnt === 0);
+      };
+
+      list.querySelectorAll('.sched-batch-chk').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const i = Number(chk.dataset.idx);
+          if (parsedBatchSchedules[i]) parsedBatchSchedules[i].checked = chk.checked;
+          updateCount();
+        });
+      });
+      updateCount();
+    }
+
+    function syncUniformQuickButtons() {
+      ['A', 'B'].forEach((side) => {
+        const sel = document.getElementById(`schedUniform${side}Select`);
+        const val = sel ? sel.value : '';
+        document.querySelectorAll(`[data-uniform-quick="${side}"]`).forEach((btn) => {
+          const c = btn.getAttribute('data-color');
+          const active = val === c;
+          if (active && c === '진분홍') {
+            btn.className = 'flex-1 py-1.5 px-2 rounded-lg border text-xs font-bold transition cursor-pointer bg-pink-600 border-pink-600 text-white shadow-sm';
+          } else if (active && c === '파랑') {
+            btn.className = 'flex-1 py-1.5 px-2 rounded-lg border text-xs font-bold transition cursor-pointer bg-blue-600 border-blue-600 text-white shadow-sm';
+          } else {
+            btn.className = `flex-1 py-1.5 px-2 rounded-lg border text-xs font-bold transition cursor-pointer bg-white border-slate-300 text-slate-700 ${c === '진분홍' ? 'hover:bg-pink-50' : 'hover:bg-blue-50'}`;
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-uniform-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const side = btn.getAttribute('data-uniform-quick');
+        const c = btn.getAttribute('data-color');
+        const sel = document.getElementById(`schedUniform${side}Select`);
+        if (!sel) return;
+        sel.value = (sel.value === c) ? '' : c;
+        syncUniformQuickButtons();
+      });
+    });
+    ['schedUniformASelect', 'schedUniformBSelect'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', syncUniformQuickButtons);
+    });
+
+    function renderSchedCustomTeamInputs(count, existingList) {
+      const wrap = document.getElementById('schedCustomTeamInputs');
+      if (!wrap) return;
+      const cat = (document.getElementById('schedTypeInput') || {}).value || '정기';
+      const n = Math.max(2, Math.min(6, Number(count) || 2));
+      const arr = Array.isArray(existingList) ? existingList : [];
+      wrap.innerHTML = Array.from({ length: n }, (_, i) => {
+        const defName = cat === '컵대회' ? `${i + 1}팀` : (i === 0 ? 'FC 포레온' : '');
+        const val = arr[i] !== undefined ? arr[i] : defName;
+        return `<input type="text" data-custom-team-idx="${i}" value="${escapeHtml(val)}" placeholder="${cat === '컵대회' ? (i + 1) + '팀 이름/팀장' : (i + 1) + '번째 팀명/팀장'}" class="w-full rounded-lg border border-purple-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400" />`;
+      }).join('');
+    }
+
+    function getSchedCustomTeamsFromForm() {
+      const cat = (document.getElementById('schedTypeInput') || {}).value || '정기';
+      if (cat !== '이벤트' && cat !== '컵대회') return '';
+      const inputs = Array.from(document.querySelectorAll('#schedCustomTeamInputs [data-custom-team-idx]'));
+      return inputs.map((el) => el.value.trim()).filter(Boolean).join(',');
+    }
+
+    function syncSchedCategoryUI(existingTeams) {
+      const cat = (document.getElementById('schedTypeInput') || {}).value || '정기';
+      const customWrap = document.getElementById('schedCustomTeamsWrap');
+      const customTitle = document.getElementById('schedCustomTeamsTitle');
+      const countSel = document.getElementById('schedTeamCountSelect');
+      const isMulti = cat === '이벤트' || cat === '컵대회';
+      if (customWrap) customWrap.classList.toggle('hidden', !isMulti);
+      const uWrap = document.getElementById('schedUniformWrap');
+      if (uWrap) uWrap.classList.toggle('hidden', isMulti);
+      if (isMulti) {
+        if (customTitle) customTitle.textContent = cat === '컵대회' ? '컵대회 참가팀 / 팀장 설정' : '이벤트 참가팀 / 팀장 설정';
+        const list = parseCustomTeamsList(existingTeams);
+        const curCount = list.length >= 2 ? Math.min(6, list.length) : (countSel ? Number(countSel.value) : (cat === '컵대회' ? 3 : 2));
+        if (countSel) countSel.value = String(curCount);
+        renderSchedCustomTeamInputs(curCount, list.length > 0 ? list : null);
+      }
+      const maxCapEl = document.getElementById('schedMaxCapInput');
+      if (maxCapEl && !maxCapEl.value) {
+        maxCapEl.placeholder = cat === '정기' ? '기본: 17명' : (cat === '비정기' ? '기본: 15명' : '기본: 15명');
+      }
+    }
+
+    const schedTypeElSync = document.getElementById('schedTypeInput');
+    if (schedTypeElSync) {
+      schedTypeElSync.addEventListener('change', () => syncSchedCategoryUI([]));
+    }
+    const schedTeamCntEl = document.getElementById('schedTeamCountSelect');
+    if (schedTeamCntEl) {
+      schedTeamCntEl.addEventListener('change', () => {
+        const curVals = Array.from(document.querySelectorAll('#schedCustomTeamInputs [data-custom-team-idx]')).map((el) => el.value);
+        renderSchedCustomTeamInputs(schedTeamCntEl.value, curVals);
+      });
+    }
+
+    const schedDateInputEl = document.getElementById('schedDateInput');
+    if (schedDateInputEl) {
+      schedDateInputEl.addEventListener('change', () => syncScheduleUniformLabels(schedDateInputEl.value));
+    }
+    const schedBatchParseBtn = document.getElementById('schedBatchParseBtn');
+    if (schedBatchParseBtn) {
+      schedBatchParseBtn.addEventListener('click', () => {
+        const ta = document.getElementById('schedBatchTextarea');
+        const items = parseKakaoScheduleNotice(ta ? ta.value : '');
+        if (!items.length) {
+          showToast('인식된 일정이 없습니다. 날짜(예: 1/7)와 장소를 포함해 주세요.');
+          return;
+        }
+        parsedBatchSchedules = items;
+        renderBatchSchedulePreview();
+        showToast(`${items.length}건의 일정을 불러왔습니다. 확인 후 일괄 등록하세요.`);
+      });
+    }
+    const schedBatchClearBtn = document.getElementById('schedBatchClearBtn');
+    if (schedBatchClearBtn) {
+      schedBatchClearBtn.addEventListener('click', resetBatchSchedulePreview);
+    }
+    const schedBatchSubmitBtn = document.getElementById('schedBatchSubmitBtn');
+    if (schedBatchSubmitBtn) {
+      schedBatchSubmitBtn.addEventListener('click', async () => {
+        const user = getVoteUser();
+        if (!user || !isVoteAdmin()) {
+          showToast('팀장 또는 운영진 로그인 후 일정을 등록할 수 있습니다.');
+          return;
+        }
+        const selected = parsedBatchSchedules.filter((x) => x.checked);
+        if (!selected.length) return;
+
+        const apiUrl = getVoteApiUrl();
+        schedBatchSubmitBtn.disabled = true;
+        schedBatchSubmitBtn.textContent = `시트에 ${selected.length}건 저장 중...`;
+        try {
+          const batchPayload = {
+            action: 'addSchedulesBatch',
+            name: user.name,
+            pin: user.pin,
+            schedules: selected.map((it) => ({
+              date: it.date,
+              time: it.time,
+              location: it.location,
+              category: it.category,
+              note: it.note,
+              attendancePoints: it.attendancePoints,
+              uniformA: it.uniformA || '',
+              uniformB: it.uniformB || '',
+              voteDisabled: it.category === '회식' || it.category === 'JRFC 레슨'
+            }))
+          };
+          let savedCount = 0;
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(batchPayload)
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            savedCount = Number(data.count) || selected.length;
+          } else {
+            // 구버전 Apps Script 호환: addSchedule 순차 호출 폴백
+            const errMsg = String((data && data.error) || '');
+            if (errMsg.includes('알 수 없는') || errMsg.includes('unknown') || !data) {
+              for (const it of selected) {
+                const r = await fetch(apiUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({
+                    action: 'addSchedule',
+                    name: user.name,
+                    pin: user.pin,
+                    date: it.date,
+                    time: it.time,
+                    location: it.location,
+                    category: it.category,
+                    note: it.note,
+                    attendancePoints: it.attendancePoints,
+                    uniformA: it.uniformA || '',
+                    uniformB: it.uniformB || '',
+                    voteDisabled: it.category === '회식' || it.category === 'JRFC 레슨'
+                  })
+                });
+                const d = await r.json();
+                if (d && d.ok) savedCount += 1;
+              }
+            } else {
+              showToast(errMsg || '일괄 등록에 실패했습니다.');
+              return;
+            }
+          }
+          if (savedCount === 0) {
+            showToast('저장된 일정이 없습니다. 서버 상태를 확인해 주세요.');
+            return;
+          }
+          closeScheduleModal();
+          resetBatchSchedulePreview();
+          showToast(`${savedCount}건의 일정이 구글 시트에 등록되었습니다!`);
+          await syncFromGoogleSheet(DEFAULT_SHEET_ID, true).catch(() => {});
+        } catch (err) {
+          showToast('서버 연결에 실패했습니다. 네트워크나 Apps Script 배포 상태를 확인해 주세요.');
+        } finally {
+          schedBatchSubmitBtn.disabled = false;
+          renderBatchSchedulePreview();
+        }
+      });
+    }
+
+    const qcModalEl = document.getElementById('quarterCaptainModal');
+
+    function renderQuarterCaptainSavedList() {
+      const listEl = document.getElementById('qcSavedList');
+      if (!listEl) return;
+      const merged = getMergedQuarterCaptains();
+      const keys = Object.keys(merged).sort();
+      if (!keys.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400">아직 등록된 분기가 없습니다.</p>';
+        return;
+      }
+      listEl.innerHTML = keys.map((qk) => {
+        const info = merged[qk];
+        return `
+          <button type="button" class="qc-saved-item w-full text-left px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition flex items-center justify-between gap-2 cursor-pointer" data-qk="${escapeHtml(qk)}">
+            <span class="text-xs font-bold text-slate-900">${escapeHtml(qk)}</span>
+            <span class="text-[11px] text-slate-600 truncate">${escapeHtml(info.A)} (${escapeHtml(info.captainA || '-')}) vs ${escapeHtml(info.B)} (${escapeHtml(info.captainB || '-')})</span>
+          </button>
+        `;
+      }).join('');
+      listEl.querySelectorAll('.qc-saved-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qk = btn.dataset.qk;
+          const sel = document.getElementById('qcQuarterSelect');
+          if (sel) sel.value = qk;
+          fillQuarterCaptainForm(qk);
+        });
+      });
+    }
+
+    function deriveTeamDisplayName(captainName) {
+      const clean = String(captainName || '').trim();
+      if (!clean) return '';
+      const shortName = clean.length >= 3 ? clean.slice(1) : clean;
+      return `팀 ${shortName}`;
+    }
+
+    function populateQuarterCaptainOptions(selectedQk) {
+      const sel = document.getElementById('qcQuarterSelect');
+      if (!sel) return;
+      const now = new Date();
+      const kstNow = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+      const curYear = kstNow.getFullYear();
+      const qSet = new Set();
+      // 현재 연도 기준 작년~향후 5년 자동 생성 (2029년 이후도 매년 자동 확장)
+      for (let y = curYear; y <= curYear + 5; y++) {
+        for (let q = 1; q <= 4; q++) {
+          if (y === 2026 && q < 4) continue;
+          qSet.add(`${y}-Q${q}`);
+        }
+      }
+      Object.keys(getMergedQuarterCaptains()).forEach((k) => {
+        if (/^\d{4}-Q[1-4]$/.test(k)) qSet.add(k);
+      });
+      if (selectedQk && /^\d{4}-Q[1-4]$/.test(selectedQk)) qSet.add(selectedQk);
+      const sorted = Array.from(qSet).sort();
+      sel.innerHTML = sorted.map((qk) => {
+        const [yr, qPart] = qk.split('-Q');
+        return `<option value="${qk}">${yr}년 ${qPart}분기 (${qk})</option>`;
+      }).join('');
+      if (selectedQk && qSet.has(selectedQk)) sel.value = selectedQk;
+    }
+
+    function fillQuarterCaptainForm(qk) {
+      const merged = getMergedQuarterCaptains();
+      const info = merged[qk];
+      document.getElementById('qcCaptainAInput').value = info ? (info.captainA || '') : '';
+      document.getElementById('qcCaptainBInput').value = info ? (info.captainB || '') : '';
+    }
+
+    function openQuarterCaptainModal() {
+      if (!qcModalEl) return;
+      const sel = document.getElementById('qcQuarterSelect');
+      const nowQ = getQuarterKeyFromDate(getTodayKstStr());
+      const defaultQ = (nowQ === '2026-Q4') ? '2027-Q1' : nowQ;
+      populateQuarterCaptainOptions(defaultQ);
+      renderQuarterCaptainSavedList();
+      fillQuarterCaptainForm(sel ? sel.value : defaultQ);
+      qcModalEl.classList.remove('hidden');
+      qcModalEl.classList.add('flex');
+    }
+
+    function closeQuarterCaptainModal() {
+      if (!qcModalEl) return;
+      qcModalEl.classList.add('hidden');
+      qcModalEl.classList.remove('flex');
+    }
+
+    const openQcBtn = document.getElementById('openQuarterCaptainModalBtn');
+    if (openQcBtn) {
+      openQcBtn.addEventListener('click', () => {
+        if (!isVoteAdmin()) {
+          showToast('팀장 또는 운영진만 분기별 팀장을 설정할 수 있습니다.');
+          return;
+        }
+        openQuarterCaptainModal();
+      });
+    }
+    const closeQcBtn = document.getElementById('closeQuarterCaptainModalBtn');
+    if (closeQcBtn) closeQcBtn.addEventListener('click', closeQuarterCaptainModal);
+    const cancelQcBtn = document.getElementById('cancelQuarterCaptainModalBtn');
+    if (cancelQcBtn) cancelQcBtn.addEventListener('click', closeQuarterCaptainModal);
+    if (qcModalEl) {
+      qcModalEl.addEventListener('click', (e) => {
+        if (e.target === qcModalEl) closeQuarterCaptainModal();
+      });
+    }
+    const qcSelEl = document.getElementById('qcQuarterSelect');
+    if (qcSelEl) {
+      qcSelEl.addEventListener('change', () => fillQuarterCaptainForm(qcSelEl.value));
+    }
+
+
+
+    const qcFormEl = document.getElementById('quarterCaptainForm');
+    if (qcFormEl) {
+      qcFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const user = getVoteUser();
+        if (!user || !isVoteAdmin()) {
+          showToast('팀장 또는 운영진 로그인 후 저장할 수 있습니다.');
+          return;
+        }
+        const quarter = document.getElementById('qcQuarterSelect').value;
+        const captainA = document.getElementById('qcCaptainAInput').value.trim();
+        const captainB = document.getElementById('qcCaptainBInput').value.trim();
+        const teamA = deriveTeamDisplayName(captainA);
+        const teamB = deriveTeamDisplayName(captainB);
+        if (!quarter || !captainA || !captainB) {
+          showToast('분기와 두 팀장 이름을 모두 입력해 주세요.');
+          return;
+        }
+        const submitBtn = qcFormEl.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = '시트에 저장 중...';
+        }
+        try {
+          const res = await fetch(getVoteApiUrl(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'saveQuarterCaptain',
+              name: user.name,
+              pin: user.pin,
+              quarter,
+              teamA,
+              teamB,
+              captainA,
+              captainB
+            })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            showToast((data && data.error) ? data.error : '구글 시트 저장에 실패했습니다. Apps Script를 최신 버전으로 배포해 주세요.');
+            return;
+          }
+          if (!state.quarterCaptains || typeof state.quarterCaptains !== 'object') state.quarterCaptains = {};
+          state.quarterCaptains[quarter] = { A: teamA, B: teamB, captainA, captainB };
+          saveState();
+          renderQuarterCaptainSavedList();
+          if (typeof renderScheduleView === 'function') renderScheduleView();
+          if (typeof renderFormationView === 'function') renderFormationView();
+          if (typeof renderHomeView === 'function') renderHomeView();
+          if (typeof renderMatchesView === 'function') renderMatchesView();
+          if (typeof renderPlayersView === 'function') renderPlayersView();
+          closeQuarterCaptainModal();
+          showToast(`${quarter} 팀장 설정(${teamA} vs ${teamB})이 저장되었습니다!`);
+        } catch (err) {
+          showToast('서버 연결에 실패했습니다. Apps Script를 최신 버전으로 배포했는지 확인해 주세요.');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '시트에 저장';
+          }
+        }
+      });
+    }
 
     const adminSchedOpenBtn = document.getElementById('openAdminScheduleModalBtn');
     if (adminSchedOpenBtn) {
@@ -5715,6 +6872,12 @@
           attendancePoints: document.getElementById('schedPointsInput') ? document.getElementById('schedPointsInput').value : '',
           uniformA: document.getElementById('schedUniformASelect') ? document.getElementById('schedUniformASelect').value : '',
           uniformB: document.getElementById('schedUniformBSelect') ? document.getElementById('schedUniformBSelect').value : '',
+          voteOpenAt: normalizeDateTimeForSheet(document.getElementById('schedVoteOpenInput') ? document.getElementById('schedVoteOpenInput').value : ''),
+          voteCloseAt: normalizeDateTimeForSheet(document.getElementById('schedVoteCloseInput') ? document.getElementById('schedVoteCloseInput').value : ''),
+          checkInOpenAt: normalizeDateTimeForSheet(document.getElementById('schedCheckInOpenInput') ? document.getElementById('schedCheckInOpenInput').value : ''),
+          checkInCloseAt: normalizeDateTimeForSheet(document.getElementById('schedCheckInCloseInput') ? document.getElementById('schedCheckInCloseInput').value : ''),
+          maxAttendanceCap: document.getElementById('schedMaxCapInput') ? document.getElementById('schedMaxCapInput').value.trim() : '',
+          customTeams: getSchedCustomTeamsFromForm(),
           voteDisabled: category === '회식' || category === 'JRFC 레슨'
         };
         if (isEdit) {
@@ -6077,7 +7240,7 @@
           </div>
           <div class="grid grid-cols-3 gap-2.5 text-center">
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
-              <p class="text-[11px] font-bold text-slate-900">팀 준표</p>
+              <p class="text-[11px] font-bold text-slate-900">${escapeHtml(getTeamLabelsForQuarter(curQuarter)[0])}</p>
               <p class="text-xl font-extrabold text-slate-900">${winsA}승</p>
             </div>
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
@@ -6085,7 +7248,7 @@
               <p class="text-xl font-extrabold text-slate-700">${drawsAB}무</p>
             </div>
             <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
-              <p class="text-[11px] font-bold text-slate-900">팀 동철</p>
+              <p class="text-[11px] font-bold text-slate-900">${escapeHtml(getTeamLabelsForQuarter(curQuarter)[1])}</p>
               <p class="text-xl font-extrabold text-slate-900">${winsB}승</p>
             </div>
           </div>
@@ -6397,12 +7560,34 @@
       return rows;
     }
 
-    function parseKoreanDateToIso(dateStr) {
-      const m = (dateStr || '').match(/(\d{1,2})[./](\d{1,2})/);
+    function parseKoreanDateToIso(dateStr, isSchedule) {
+      const s = String(dateStr || '').trim();
+      if (!s) return null;
+      // 1) 연도가 명시된 경우 (예: 2027.01.07(목), 2027-01-07, 2027/1/7)
+      const my = s.match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+      if (my) {
+        const y = my[1];
+        const mo = String(parseInt(my[2], 10)).padStart(2, '0');
+        const da = String(parseInt(my[3], 10)).padStart(2, '0');
+        return `${y}-${mo}-${da}`;
+      }
+      // 2) 연도가 없는 구형 표기 (예: 1.07(목), 12.28(월))
+      const m = s.match(/(\d{1,2})[./-](\d{1,2})/);
       if (!m) return null;
-      const month = String(parseInt(m[1], 10)).padStart(2, '0');
-      const day = String(parseInt(m[2], 10)).padStart(2, '0');
-      return `2026-${month}-${day}`;
+      const moNum = parseInt(m[1], 10);
+      const daNum = parseInt(m[2], 10);
+      if (moNum < 1 || moNum > 12 || daNum < 1 || daNum > 31) return null;
+      let year = 2026;
+      if (isSchedule) {
+        const now = new Date();
+        const kstNow = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+        const curY = kstNow.getFullYear();
+        const curM = kstNow.getMonth() + 1;
+        year = curY;
+        // 예: 현재 12월인데 1~6월 일정이면 내년으로 자동 보정
+        if (moNum < curM - 5) year = curY + 1;
+      }
+      return `${year}-${String(moNum).padStart(2, '0')}-${String(daNum).padStart(2, '0')}`;
     }
 
     function fetchSheetJsonp(sheetId, sheetName) {
@@ -6443,14 +7628,14 @@
           reject(new Error('구글 시트에 연결할 수 없습니다. (1) Drive의 .xlsx 파일을 "Google 스프레드시트로 저장"했는지, (2) 공유가 "링크가 있는 모든 사용자(뷰어)"인지 확인해 주세요.'));
         };
 
-        const hdrParam = sheetName === '일정' ? '&headers=1' : '';
+        const hdrParam = (sheetName === '일정' || sheetName === '분기별 팀장') ? '&headers=1' : '';
         script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encodeURIComponent(sheetName)}${hdrParam}`;
         document.head.appendChild(script);
       });
     }
 
     async function fetchSheetCsv(sheetId, sheetName) {
-      const hdrParam = sheetName === '일정' ? '&headers=1' : '';
+      const hdrParam = (sheetName === '일정' || sheetName === '분기별 팀장') ? '&headers=1' : '';
       const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}${hdrParam}`;
       try {
         const res = await fetch(url);
@@ -6470,14 +7655,41 @@
       const statusEl = document.getElementById('sheetSyncStatusText');
       if (statusEl) statusEl.textContent = '구글 시트에서 최신 기록을 불러오는 중...';
 
-      const [matchRows, persRows, rosterRows, schedRows, detailRows, qDetailRows] = await Promise.all([
+      const [matchRows, persRows, rosterRows, schedRows, detailRows, qDetailRows, qCapRows] = await Promise.all([
         fetchSheetCsv(sheetId, '경기 기록'),
         fetchSheetCsv(sheetId, '개인 기록'),
         fetchSheetCsv(sheetId, '분기별 팀원').catch(() => []),
         fetchSheetCsv(sheetId, '일정').catch(() => []),
         fetchSheetCsv(sheetId, '상세 득점,도움').catch(() => []),
-        fetchSheetCsv(sheetId, '쿼터 상세 기록').catch(() => [])
+        fetchSheetCsv(sheetId, '쿼터 상세 기록').catch(() => []),
+        fetchSheetCsv(sheetId, '분기별 팀장').catch(() => [])
       ]);
+
+      if (Array.isArray(qCapRows) && qCapRows.length > 1) {
+        const parsedCaps = {};
+        for (let r = 1; r < qCapRows.length; r++) {
+          const row = qCapRows[r];
+          if (!row || !row[0]) continue;
+          const qk = String(row[0] || '').trim().toUpperCase();
+          if (!/^\d{4}-Q[1-4]$/.test(qk)) continue;
+          const tA = String(row[1] || '').trim();
+          const tB = String(row[2] || '').trim();
+          const cA = String(row[3] || '').trim();
+          const cB = String(row[4] || '').trim();
+          if (tA || tB || cA || cB) {
+            parsedCaps[qk] = {
+              A: tA || (cA ? `팀 ${cA.slice(-2)}` : '팀 A'),
+              B: tB || (cB ? `팀 ${cB.slice(-2)}` : '팀 B'),
+              captainA: cA,
+              captainB: cB
+            };
+          }
+        }
+        if (Object.keys(parsedCaps).length > 0) {
+          state.quarterCaptains = parsedCaps;
+          saveState();
+        }
+      }
 
       const quarterDetailsByIso = new Map();
       if (Array.isArray(qDetailRows)) {
@@ -6686,9 +7898,16 @@
             const rawPts = String(row[6] || '').trim();
             const uniformA = String(row[7] || '').trim();
             const uniformB = String(row[8] || '').trim();
+            const voteOpenAt = String(row[9] || '').trim();
+            const voteCloseAt = String(row[10] || '').trim();
+            const checkInOpenAt = String(row[11] || '').trim();
+            const checkInCloseAt = String(row[12] || '').trim();
+            const rawMaxCap = String(row[13] || '').trim();
+            const maxAttendanceCap = (rawMaxCap !== '' && !Number.isNaN(Number(rawMaxCap)) && Number(rawMaxCap) > 0) ? Math.round(Number(rawMaxCap)) : '';
+            const customTeams = parseCustomTeamsList(row[14] || '');
             const defaultPts = catStr === '정기' ? 3 : (catStr === '비정기' ? 2 : 0);
             const attendancePoints = (rawPts !== '' && !Number.isNaN(Number(rawPts))) ? Math.max(0, Number(rawPts)) : defaultPts;
-            const iso = parseKoreanDateToIso(dStr);
+            const iso = parseKoreanDateToIso(dStr, true);
             if (!iso || !locStr) continue;
             const voteDisabled = ['사용안함', '투표안함', '투표없음', '안함', 'n', 'x', 'no'].includes(voteFlag.toLowerCase().replace(/\s+/g, ''));
             parsedScheds.push({
@@ -6702,6 +7921,12 @@
               attendancePoints,
               uniformA,
               uniformB,
+              voteOpenAt,
+              voteCloseAt,
+              checkInOpenAt,
+              checkInCloseAt,
+              maxAttendanceCap,
+              customTeams,
               isDemo: false
             });
           } catch (rowErr) {
@@ -7023,7 +8248,9 @@
       return true;
     }
 
-    function getScheduleQuota(cat) {
+    function getScheduleQuota(cat, customCap) {
+      const n = Number(customCap);
+      if (Number.isFinite(n) && n > 0) return Math.round(n);
       const c = String(cat || '');
       return (c.includes('정기') && !c.includes('비정기')) ? 17 : 15;
     }
@@ -7071,8 +8298,9 @@
           const hm = checkedAt ? formatIsoToKstHM(checkedAt) : '';
           const schedTitle = `${formatKoreanDateWithDay(targetSched.date)} ${targetSched.location || ''}`.trim();
           const openNow = isScheduleCheckInOpen(targetSched);
-          const canCheckIn = openNow && (myStatus === '참석' || myStatus === '팀장참석' || String(myStatus || '').startsWith('운영지원') || isAdmin);
-          const win = getScheduleCheckInWindow(targetSched.date, targetSched.time);
+          const isAttendingMember = (myStatus === '참석' || myStatus === '팀장참석' || String(myStatus || '').startsWith('운영지원'));
+          const canCheckIn = openNow && isAttendingMember;
+          const win = getScheduleCheckInWindow(targetSched.date, targetSched.time, targetSched.checkInOpenAt, targetSched.checkInCloseAt);
           const openHm = win ? formatIsoToKstHM(new Date(win.openUtcMs).toISOString()) : '';
           const closeHm = win ? formatIsoToKstHM(new Date(win.closeUtcMs).toISOString()) : '';
           const shortDate = targetSched.date.slice(5).replace('-', '/');
@@ -7081,6 +8309,9 @@
             checkInBtnHtml = `<button type="button" ${openNow ? '' : 'data-checkin-closed="1" data-open-hm="' + escapeHtml(openHm) + '" data-close-hm="' + escapeHtml(closeHm) + '" data-sched-date="' + escapeHtml(shortDate) + '"'} data-header-checkin="${escapeHtml(vk)}" data-sched-title="${escapeHtml(schedTitle)}" data-sched-date-iso="${escapeHtml(targetSched.date || '')}" data-sched-cat="${escapeHtml(cat)}" data-checked="1" title="출석 완료 (${escapeHtml(hm)})" class="inline-flex items-center gap-1 h-9 bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 rounded-xl shadow-sm text-xs font-bold transition ${openNow ? 'hover:bg-emerald-200 cursor-pointer' : 'opacity-90 cursor-pointer'}">✅ 출석</button>`;
           } else if (canCheckIn) {
             checkInBtnHtml = `<button type="button" data-header-checkin="${escapeHtml(vk)}" data-sched-title="${escapeHtml(schedTitle)}" data-sched-date-iso="${escapeHtml(targetSched.date || '')}" data-sched-cat="${escapeHtml(cat)}" data-checked="0" class="inline-flex items-center gap-1 h-9 bg-amber-300 hover:bg-amber-200 text-slate-950 px-3 rounded-xl shadow-sm text-xs font-extrabold transition cursor-pointer">✅ 출석</button>`;
+          } else if (openNow && !isAttendingMember) {
+            const vClosedNow = isScheduleVoteClosed(targetSched.date, targetSched.time, targetSched.voteCloseAt);
+            checkInBtnHtml = `<button type="button" data-checkin-no-attend="${vClosedNow ? 'closed' : 'open'}" title="참석 투표 후 출석 가능" class="inline-flex items-center gap-1 h-9 bg-slate-700/70 text-slate-200 border border-slate-400/50 px-2.5 rounded-xl text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer">✅ 출석</button>`;
           } else {
             checkInBtnHtml = `<button type="button" data-checkin-closed="1" data-open-hm="${escapeHtml(openHm)}" data-close-hm="${escapeHtml(closeHm)}" data-sched-date="${escapeHtml(shortDate)}" title="출석 가능 시간 안내 보기" class="inline-flex items-center gap-1 h-9 bg-emerald-900/50 hover:bg-emerald-900/70 text-emerald-50 border border-emerald-400/50 px-3 rounded-xl text-xs font-bold transition cursor-pointer">⏳ 출석</button>`;
           }
@@ -7154,7 +8385,7 @@
     function renderScheduleVoteBlock(s, cat) {
       if (!isScheduleVotingEnabled(s)) return '';
       const voteKey = getScheduleVoteKey(s);
-      const limit = getScheduleQuota(cat);
+      const limit = getScheduleQuota(cat, s.maxAttendanceCap);
       const allVotes = (Array.isArray(state.votes) ? state.votes : []).filter((v) => v.scheduleId === voteKey);
       const user = getVoteUser();
       const apiReady = Boolean(getVoteApiUrl());
@@ -7163,17 +8394,14 @@
       const absents = allVotes.filter((v) => v.status === '불참');
       const activeTeamVotes = allVotes.filter((v) => v.status === '참석' || v.status === '대기');
 
-      const teamNamesSet = new Set();
-      activeTeamVotes.forEach((v) => { if (v.team) teamNamesSet.add(v.team); });
-      if (user && user.team && user.role !== 'captain') teamNamesSet.add(user.team);
-      if (teamNamesSet.size === 0) {
-        teamNamesSet.add('팀 준표');
-        teamNamesSet.add('팀 동철');
-      } else if (teamNamesSet.size === 1) {
-        const only = Array.from(teamNamesSet)[0];
-        if (only === '팀 준표') teamNamesSet.add('팀 동철');
-        else if (only === '팀 동철') teamNamesSet.add('팀 준표');
-      }
+      const customList = Array.isArray(s.customTeams) && s.customTeams.length > 0
+        ? s.customTeams
+        : (typeof s.customTeams === 'string' && s.customTeams.trim() ? s.customTeams.split(',').map((x) => x.trim()).filter(Boolean) : []);
+      const [sTeamA, sTeamB] = getTeamNamesForDate(s.date);
+      const teamNamesSet = new Set(customList.length > 0 && (cat.includes('이벤트') || cat.includes('컵')) ? customList : [sTeamA, sTeamB]);
+      activeTeamVotes.forEach((v) => {
+        if (v.team) teamNamesSet.add(v.team);
+      });
       const teamNames = Array.from(teamNamesSet);
 
       const teamCardsHtml = teamNames.map((tName, idx) => {
@@ -7243,8 +8471,8 @@
       const myStatus = myVote ? myVote.status : '';
       let actionButtonsHtml = '';
 
-      const voteNotOpenYet = isScheduleVoteNotOpenYet(s.date, cat);
-      const voteClosed = isScheduleVoteClosed(s.date, s.time);
+      const voteNotOpenYet = isScheduleVoteNotOpenYet(s.date, cat, s.voteOpenAt);
+      const voteClosed = isScheduleVoteClosed(s.date, s.time, s.voteCloseAt);
       if (voteClosed) {
         actionButtonsHtml = `
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600">
@@ -7479,15 +8707,25 @@
         if (hiddenRef) hiddenRef.click();
         return;
       }
+      const noAttendBtn = e.target.closest('[data-checkin-no-attend]');
+      if (noAttendBtn) {
+        const mode = noAttendBtn.getAttribute('data-checkin-no-attend');
+        if (mode === 'closed') {
+          showToast('참석 투표를 하지 않아 출석 버튼을 누를 수 없습니다. 수정이 필요하면 운영진에게 문의해 주세요.');
+        } else {
+          showToast("먼저 일정 탭에서 '참석' 투표를 완료한 뒤 출석 버튼을 눌러 주세요.");
+        }
+        return;
+      }
       const closedBtn = e.target.closest('[data-checkin-closed="1"]');
       if (closedBtn) {
         const openHm = closedBtn.getAttribute('data-open-hm') || '';
         const closeHm = closedBtn.getAttribute('data-close-hm') || '';
         const sDate = closedBtn.getAttribute('data-sched-date') || '';
         const timeMsg = openHm
-          ? `${sDate ? sDate + ' ' : ''}${openHm} 활성 (경기 시작 1시간 전 ~ 1시간 후: ${openHm}~${closeHm})`
-          : '경기 시작 1시간 전부터 1시간 후까지 활성화됩니다.';
-        showToast(`⏳ 아직 출석 체크 시간이 아닙니다. ${timeMsg}`);
+          ? `${sDate ? sDate + ' ' : ''}${openHm}~${closeHm} (기본: 시작 1시간 전 ~ 마감 1시간 전)`
+          : '기본: 경기 시작 1시간 전부터 경기 마감 1시간 전까지 활성화됩니다.';
+        showToast(`⏳ 출석 체크 가능 시간이 아닙니다. ${timeMsg}`);
         return;
       }
       const hChkBtn = e.target.closest('[data-header-checkin]');
@@ -8001,17 +9239,67 @@
     let formSelectedSchedId = '';
     let formSelectedTeam = '팀 준표';
     let formSelectedQuarter = 1;
+    let formMaxQuarters = 5;
+
+    function renderFormationQuarterPills() {
+      const wrap = document.getElementById('formationQuarterPills');
+      if (!wrap) return;
+      // 저장된 6~10쿼터 포메이션이 있으면 자동 확장
+      const savedMax = (Array.isArray(state.formations) ? state.formations : [])
+        .filter((f) => f.scheduleId === formSelectedSchedId && f.team === formSelectedTeam)
+        .reduce((mx, f) => Math.max(mx, Number(f.quarter) || 0), 0);
+      if (savedMax > formMaxQuarters) formMaxQuarters = Math.min(10, savedMax);
+      if (formSelectedQuarter > formMaxQuarters) formMaxQuarters = Math.min(10, formSelectedQuarter);
+
+      const pills = Array.from({ length: formMaxQuarters }, (_, idx) => {
+        const q = idx + 1;
+        const active = q === formSelectedQuarter;
+        const cls = active
+          ? 'fq-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-emerald-700 text-white cursor-pointer'
+          : 'fq-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer hover:bg-slate-50';
+        return `<button type="button" data-fq="${q}" class="${cls}">${q}쿼터</button>`;
+      }).join('');
+      const addBtn = formMaxQuarters < 10
+        ? `<button type="button" id="addFormationQuarterBtn" class="px-2.5 py-1 text-xs font-bold rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-dashed border-slate-300 cursor-pointer">+ 쿼터 추가</button>`
+        : '';
+      wrap.innerHTML = pills + addBtn;
+
+      wrap.querySelectorAll('[data-fq]').forEach((b) => {
+        b.addEventListener('click', () => {
+          formSelectedQuarter = parseInt(b.getAttribute('data-fq'), 10) || 1;
+          formSelectedPlayer = null;
+          renderFormationView();
+        });
+      });
+      const addEl = document.getElementById('addFormationQuarterBtn');
+      if (addEl) {
+        addEl.addEventListener('click', () => {
+          if (formMaxQuarters >= 10) return;
+          formMaxQuarters += 1;
+          formSelectedQuarter = formMaxQuarters;
+          formSelectedPlayer = null;
+          renderFormationView();
+          showToast(`${formMaxQuarters}쿼터가 추가되었습니다.`);
+        });
+      }
+    }
     let formSelectedPlayer = null;
     let formRosterSortMode = 'cumQ'; // 'cumQ' | 'checkin'
     let formDraftMap = {}; // key: `${schedId}__${team}__${q}` -> { preset, slots: { '0': '이름', ... } }
     let formExtraPlayers = {}; // key: schedId -> ['게스트1', ...]
 
+    function parseCustomTeamsList(raw) {
+      if (Array.isArray(raw)) return raw.map((x) => String(x || '').trim()).filter(Boolean);
+      return String(raw || '').split(',').map((x) => x.trim()).filter(Boolean);
+    }
+
     function getFormationTeamsForSchedule(s) {
-      if (!s) return ['팀 준표', '팀 동철'];
+      if (!s) return getTeamNamesForDate(getTodayKstStr());
       const cat = String(s.category || '정기');
-      if (cat.includes('이벤트')) return ['FC 포레온'];
-      if (cat.includes('컵')) return ['1팀', '2팀', '3팀'];
-      return ['팀 준표', '팀 동철'];
+      const custom = parseCustomTeamsList(s.customTeams);
+      if (cat.includes('이벤트')) return custom.length > 0 ? custom : ['FC 포레온'];
+      if (cat.includes('컵')) return custom.length > 0 ? custom : ['1팀', '2팀', '3팀'];
+      return getTeamNamesForDate(s.date);
     }
 
     function getFormationRecord(schedId, team, q) {
@@ -8074,12 +9362,7 @@
         return `<button type="button" data-f-team="${escapeHtml(t)}" class="f-team-pill px-3.5 py-1.5 text-xs font-bold rounded-xl border transition cursor-pointer ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${escapeHtml(t)}</button>`;
       }).join('');
 
-      document.querySelectorAll('.fq-pill-btn').forEach((b) => {
-        const q = parseInt(b.getAttribute('data-fq'), 10);
-        b.className = q === formSelectedQuarter
-          ? 'fq-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-emerald-700 text-white cursor-pointer'
-          : 'fq-pill-btn px-3 py-1 text-xs font-bold rounded-full bg-white text-slate-600 border border-slate-200 cursor-pointer';
-      });
+      renderFormationQuarterPills();
 
       const rec = getFormationRecord(formSelectedSchedId, formSelectedTeam, formSelectedQuarter);
       document.getElementById('formationPresetSelect').value = rec.preset || '4-4-2';
@@ -8133,7 +9416,7 @@
       // 1~5쿼터 누적Q 계산 (GK 제외, 필드 포지션만 합산)
       const cumMap = new Map();
       pool.forEach((n) => cumMap.set(n, { field: 0, gk: 0 }));
-      for (let q = 1; q <= 5; q++) {
+      for (let q = 1; q <= 10; q++) {
         const qRec = getFormationRecord(formSelectedSchedId, formSelectedTeam, q);
         const qSlots = qRec.slots || {};
         const seenFieldInQ = new Set();
@@ -8270,7 +9553,7 @@
           showToast('일정과 팀을 먼저 선택해 주세요.');
           return;
         }
-        for (let q = 1; q <= 5; q++) {
+        for (let q = 1; q <= 10; q++) {
           const rec = getFormationRecord(formSelectedSchedId, formSelectedTeam, q);
           rec.coach = val;
         }
