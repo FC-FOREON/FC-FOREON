@@ -1584,6 +1584,63 @@
     </div>
   </div>
 
+  <!-- 익명 의견 보내기 모달 -->
+  <div id="feedbackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 overflow-x-hidden" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+    <div class="bg-white rounded-2xl w-full max-w-md max-h-[88vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-emerald-900 text-white shrink-0">
+        <div>
+          <h3 id="feedbackModalTitle" class="text-base font-bold">💬 익명 의견 보내기</h3>
+        </div>
+        <button id="closeFeedbackModalBtn" type="button" class="text-emerald-100 hover:text-white text-xl leading-none px-1 cursor-pointer" aria-label="닫기">&times;</button>
+      </div>
+      <form id="feedbackForm" class="p-5 overflow-y-auto space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">구분</label>
+          <div id="feedbackCategoryGroup" class="flex flex-wrap gap-1.5">
+            <button type="button" data-fb-cat="오류·버그" class="fb-cat-btn text-xs font-semibold px-3 py-1.5 rounded-xl border border-emerald-700 bg-emerald-700 text-white transition cursor-pointer">오류·버그</button>
+            <button type="button" data-fb-cat="경기 및 개인 기록" class="fb-cat-btn text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">경기 및 개인 기록</button>
+            <button type="button" data-fb-cat="개선 아이디어" class="fb-cat-btn text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">개선 아이디어</button>
+            <button type="button" data-fb-cat="기능 문의" class="fb-cat-btn text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">기능 문의</button>
+            <button type="button" data-fb-cat="기타" class="fb-cat-btn text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">기타</button>
+          </div>
+          <input id="feedbackCategoryInput" type="hidden" value="오류·버그" />
+        </div>
+        <div>
+          <label for="feedbackDeviceSelect" class="block text-xs font-bold text-slate-700 mb-1.5">사용 기기 <span class="text-slate-400 font-normal">(선택)</span></label>
+          <select id="feedbackDeviceSelect" class="w-full text-base sm:text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">선택 안 함</option>
+            <option value="아이폰">아이폰</option>
+            <option value="안드로이드">안드로이드</option>
+            <option value="PC">PC</option>
+          </select>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="feedbackContentInput" class="block text-xs font-bold text-slate-700">내용</label>
+            <span id="feedbackCharCount" class="text-[11px] text-slate-400">0 / 500</span>
+          </div>
+          <textarea id="feedbackContentInput" rows="4" maxlength="500" required placeholder="불편한 점, 잘못된 기록, 개선 아이디어 등을 편하게 남겨주세요." class="w-full text-base sm:text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+        </div>
+        <button id="submitFeedbackBtn" type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold py-2.5 rounded-xl shadow-sm transition cursor-pointer">보내기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 운영진 전용 익명 의견함 관리 모달 -->
+  <div id="feedbackAdminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 overflow-x-hidden" role="dialog" aria-modal="true" aria-labelledby="feedbackAdminModalTitle">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-900 text-white shrink-0">
+        <div>
+          <h3 id="feedbackAdminModalTitle" class="text-base font-bold">📬 익명 의견함 (운영진 전용)</h3>
+          <p class="text-[11px] text-slate-300 mt-0.5">최신순으로 표시되며 작성자 정보는 저장되지 않습니다.</p>
+        </div>
+        <button id="closeFeedbackAdminModalBtn" type="button" class="text-slate-300 hover:text-white text-xl leading-none px-1 cursor-pointer" aria-label="닫기">&times;</button>
+      </div>
+      <div id="feedbackAdminFilterBar" class="px-4 pt-3 pb-2 border-b border-slate-100 flex flex-wrap items-center gap-1.5 shrink-0"></div>
+      <div id="feedbackAdminModalBody" class="p-4 overflow-y-auto space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
   <script>
@@ -8277,6 +8334,9 @@
         <button type="button" data-open-ch-log-modal="1" title="챌린지 기록" aria-label="챌린지 기록" class="inline-flex items-center justify-center bg-amber-400 hover:bg-amber-300 text-slate-900 w-9 h-9 rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer text-base">
           🔥
         </button>
+        <button type="button" data-open-feedback="1" title="익명 의견 보내기" aria-label="익명 의견 보내기" class="inline-flex items-center justify-center bg-white/15 hover:bg-white/25 text-white border border-white/25 w-9 h-9 rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer text-base">
+          💬
+        </button>
         <button type="button" data-open-player-verify="1" title="FC포레온 선수 인증 마크" aria-label="선수 인증 마크" class="inline-flex items-center justify-center bg-white/15 hover:bg-white/25 text-white border border-white/25 w-9 h-9 rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer text-base">
           🛡️
         </button>
@@ -10366,6 +10426,243 @@
       setTimeout(() => updateAuthGate(), 0);
     })();
 
+
+    // === 익명 의견 보내기 & 운영진 의견함 관리 ===
+    let cachedFeedbacks = [];
+    let feedbackAdminFilter = '전체';
+    const FEEDBACK_LAST_TS_KEY = 'fc_foreon_feedback_last_ts';
+    const FEEDBACK_COOLDOWN_MS = 15000;
+
+    function openFeedbackModal() {
+      const modal = document.getElementById('feedbackModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFeedbackModal() {
+      const modal = document.getElementById('feedbackModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setFeedbackCategory(cat) {
+      const input = document.getElementById('feedbackCategoryInput');
+      if (input) input.value = cat;
+      document.querySelectorAll('.fb-cat-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-fb-cat') === cat;
+        btn.className = active
+          ? 'fb-cat-btn text-xs font-semibold px-3 py-1.5 rounded-xl border border-emerald-700 bg-emerald-700 text-white transition cursor-pointer'
+          : 'fb-cat-btn text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer';
+      });
+    }
+
+    function renderFeedbackAdminModal() {
+      const filterBar = document.getElementById('feedbackAdminFilterBar');
+      const body = document.getElementById('feedbackAdminModalBody');
+      if (!filterBar || !body) return;
+      const counts = { '전체': cachedFeedbacks.length, '미확인': 0, '확인중': 0, '완료': 0 };
+      cachedFeedbacks.forEach((f) => {
+        const st = f.status || '미확인';
+        if (counts[st] !== undefined) counts[st] += 1;
+      });
+      filterBar.innerHTML = ['전체', '미확인', '확인중', '완료'].map((st) => {
+        const active = feedbackAdminFilter === st;
+        return `<button type="button" data-fb-filter="${escapeHtml(st)}" class="fb-filter-btn text-xs font-bold px-2.5 py-1 rounded-xl transition cursor-pointer ${active ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${escapeHtml(st)} (${counts[st]})</button>`;
+      }).join('');
+      const filtered = feedbackAdminFilter === '전체'
+        ? cachedFeedbacks
+        : cachedFeedbacks.filter((f) => (f.status || '미확인') === feedbackAdminFilter);
+      if (filtered.length === 0) {
+        body.innerHTML = '<p class="text-center text-slate-400 py-8">접수된 의견이 없습니다.</p>';
+        return;
+      }
+      const statusBadgeCls = {
+        '미확인': 'bg-rose-50 text-rose-700 border-rose-200',
+        '확인중': 'bg-amber-50 text-amber-700 border-amber-200',
+        '완료': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+      body.innerHTML = filtered.map((f) => {
+        const st = f.status || '미확인';
+        const badgeCls = statusBadgeCls[st] || 'bg-slate-100 text-slate-700 border-slate-200';
+        const statusBtns = ['미확인', '확인중', '완료'].map((opt) => {
+          const isCur = st === opt;
+          return `<button type="button" data-fb-id="${escapeHtml(f.id)}" data-fb-status="${escapeHtml(opt)}" class="fb-status-btn text-[11px] font-bold px-2 py-0.5 rounded-lg border transition cursor-pointer ${isCur ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}">${escapeHtml(opt)}</button>`;
+        }).join('');
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold text-[11px]">${escapeHtml(f.category || '기타')}</span>
+                ${f.device ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-200/70 text-slate-600 text-[10px] font-semibold">${escapeHtml(f.device)}</span>` : ''}
+                <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${badgeCls}">${escapeHtml(st)}</span>
+              </div>
+              <span class="text-[11px] text-slate-400">${escapeHtml(f.createdAt || '')}</span>
+            </div>
+            <p class="text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(f.content || '')}</p>
+            <div class="flex items-center justify-end gap-1 pt-1 border-t border-slate-200/60">
+              ${statusBtns}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openFeedbackAdminModal() {
+      const user = getVoteUser();
+      const apiUrl = getVoteApiUrl();
+      if (!user || !isStaffAdmin() || !apiUrl) {
+        showToast('운영진만 의견함을 조회할 수 있습니다.');
+        return;
+      }
+      const modal = document.getElementById('feedbackAdminModal');
+      const body = document.getElementById('feedbackAdminModalBody');
+      if (!modal || !body) return;
+      body.innerHTML = '<p class="text-center text-slate-400 py-8">의견함을 불러오는 중...</p>';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getFeedbacks', name: user.name, pin: user.pin })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          body.innerHTML = `<p class="text-center text-rose-600 py-8">${escapeHtml((data && data.error) || '의견함 조회에 실패했습니다.')}</p>`;
+          return;
+        }
+        cachedFeedbacks = Array.isArray(data.feedbacks) ? data.feedbacks : [];
+        renderFeedbackAdminModal();
+      } catch (err) {
+        body.innerHTML = '<p class="text-center text-rose-600 py-8">서버 연결에 실패했습니다.</p>';
+      }
+    }
+
+    function closeFeedbackAdminModal() {
+      const modal = document.getElementById('feedbackAdminModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('closeFeedbackModalBtn')?.addEventListener('click', closeFeedbackModal);
+    document.getElementById('feedbackModal')?.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('feedbackModal')) closeFeedbackModal();
+    });
+    document.getElementById('closeFeedbackAdminModalBtn')?.addEventListener('click', closeFeedbackAdminModal);
+    document.getElementById('feedbackAdminModal')?.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('feedbackAdminModal')) closeFeedbackAdminModal();
+    });
+    document.querySelectorAll('.fb-cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setFeedbackCategory(btn.getAttribute('data-fb-cat') || '기타'));
+    });
+    document.getElementById('feedbackContentInput')?.addEventListener('input', (e) => {
+      const len = String(e.target.value || '').length;
+      const counter = document.getElementById('feedbackCharCount');
+      if (counter) counter.textContent = `${len} / 500`;
+    });
+    document.getElementById('feedbackForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const apiUrl = getVoteApiUrl();
+      if (!apiUrl) {
+        showToast('서버 연결 주소가 설정되어 있지 않습니다.');
+        return;
+      }
+      const lastTs = parseInt(localStorage.getItem(FEEDBACK_LAST_TS_KEY) || '0', 10) || 0;
+      const remain = FEEDBACK_COOLDOWN_MS - (Date.now() - lastTs);
+      if (remain > 0) {
+        showToast(`잠시 후 다시 보내주세요. (${Math.ceil(remain / 1000)}초 대기)`);
+        return;
+      }
+      const category = document.getElementById('feedbackCategoryInput')?.value || '기타';
+      const device = document.getElementById('feedbackDeviceSelect')?.value || '';
+      const contentEl = document.getElementById('feedbackContentInput');
+      const content = String(contentEl?.value || '').trim();
+      if (!content) {
+        showToast('의견 내용을 입력해 주세요.');
+        return;
+      }
+      const submitBtn = document.getElementById('submitFeedbackBtn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '전송 중...';
+      }
+      try {
+        // 완전 익명 전송: name, pin 등 사용자 식별 정보 미포함
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submitFeedback', category, device, content })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          showToast((data && data.error) || '의견 전송에 실패했습니다.');
+          return;
+        }
+        localStorage.setItem(FEEDBACK_LAST_TS_KEY, String(Date.now()));
+        if (contentEl) contentEl.value = '';
+        const counter = document.getElementById('feedbackCharCount');
+        if (counter) counter.textContent = '0 / 500';
+        const deviceEl = document.getElementById('feedbackDeviceSelect');
+        if (deviceEl) deviceEl.value = '';
+        setFeedbackCategory('오류·버그');
+        closeFeedbackModal();
+        showToast('소중한 익명 의견이 접수되었습니다!');
+      } catch (err) {
+        showToast('서버 연결에 실패했습니다.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '보내기';
+        }
+      }
+    });
+    document.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-open-feedback]')) {
+        openFeedbackModal();
+        return;
+      }
+      if (e.target.closest('#openFeedbackAdminBtn')) {
+        openFeedbackAdminModal();
+        return;
+      }
+      const filterBtn = e.target.closest('.fb-filter-btn');
+      if (filterBtn) {
+        feedbackAdminFilter = filterBtn.getAttribute('data-fb-filter') || '전체';
+        renderFeedbackAdminModal();
+        return;
+      }
+      const statusBtn = e.target.closest('.fb-status-btn');
+      if (statusBtn) {
+        const user = getVoteUser();
+        const apiUrl = getVoteApiUrl();
+        const id = statusBtn.getAttribute('data-fb-id') || '';
+        const status = statusBtn.getAttribute('data-fb-status') || '';
+        if (!user || !isStaffAdmin() || !apiUrl || !id || !status) return;
+        statusBtn.disabled = true;
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'updateFeedbackStatus', name: user.name, pin: user.pin, id, status })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            showToast((data && data.error) || '상태 변경에 실패했습니다.');
+            return;
+          }
+          cachedFeedbacks = Array.isArray(data.feedbacks) ? data.feedbacks : [];
+          renderFeedbackAdminModal();
+          showToast(`상태가 '${status}'(으)로 변경되었습니다.`);
+        } catch (err) {
+          showToast('서버 연결에 실패했습니다.');
+        } finally {
+          statusBtn.disabled = false;
+        }
+      }
+    });
   </script>
 </body>
 </html>
