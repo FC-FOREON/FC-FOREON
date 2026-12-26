@@ -8337,6 +8337,11 @@
         <button type="button" data-open-feedback="1" title="익명 의견 보내기" aria-label="익명 의견 보내기" class="inline-flex items-center justify-center bg-white/15 hover:bg-white/25 text-white border border-white/25 w-9 h-9 rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer text-base">
           💬
         </button>
+        ${isStaffAdmin() ? `
+          <button type="button" id="openFeedbackAdminBtn" title="익명 의견함 확인 (운영진)" aria-label="익명 의견함 확인" class="inline-flex items-center justify-center bg-white/15 hover:bg-white/25 text-white border border-white/25 w-9 h-9 rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer text-base">
+            📬
+          </button>
+        ` : ''}
         <button type="button" data-open-player-verify="1" title="FC포레온 선수 인증 마크" aria-label="선수 인증 마크" class="inline-flex items-center justify-center bg-white/15 hover:bg-white/25 text-white border border-white/25 w-9 h-9 rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer text-base">
           🛡️
         </button>
